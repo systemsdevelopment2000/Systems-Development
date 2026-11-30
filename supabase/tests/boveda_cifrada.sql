@@ -16,6 +16,15 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('10000000-0000-4000-8000-000000000012', 'vault-admin@example.invalid', '{}');
 update public.usuarios set rol = 'admin' where email = 'vault-admin@example.invalid';
 
+do $$
+begin
+  if exists (select from information_schema.columns where table_schema = 'public'
+      and table_name = 'usuarios' and column_name = 'acceso_autorizado') then
+    update public.usuarios set acceso_autorizado = true where email like 'vault-%@example.invalid';
+  end if;
+end;
+$$;
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000011', true);
 

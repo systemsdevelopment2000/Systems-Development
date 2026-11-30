@@ -5,12 +5,11 @@ import { Button } from '@/core/ui'
 import { useAuth } from '../hooks/useAuth'
 
 interface Props {
-  onIrARegistro: () => void
   onIrARecuperar: () => void
   autoFocus?: boolean
 }
 
-export function LoginForm({ onIrARegistro, onIrARecuperar, autoFocus = false }: Props) {
+export function LoginForm({ onIrARecuperar, autoFocus = false }: Props) {
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation() as { state?: { from?: { pathname?: string } } }
@@ -106,12 +105,7 @@ export function LoginForm({ onIrARegistro, onIrARecuperar, autoFocus = false }: 
         <LogIn size={15} /> Entrar a la plataforma
       </Button>
 
-      <div className="op-auth__switch">
-        <span>¿No tienes una cuenta aún?</span>
-        <button type="button" className="op-auth__switch-btn" onClick={onIrARegistro}>
-          Crear cuenta
-        </button>
-      </div>
+      <p className="op-auth__switch">Acceso por invitación del administrador.</p>
     </form>
   )
 }

@@ -1,144 +1,91 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '@/core/supabase/client'
+import { useSession } from '@/core/hooks/useSession'
+import { Button, Spinner, useConfirmar } from '@/core/ui'
+import { usuariosService } from '../services/usuarios.service'
+import type { RolUsuario, Usuario } from '../types'
 import '../styles/usuarios.css'
-import { useState } from 'react'
-import { Plus, KeyRound, Copy, Check, RefreshCw, Users } from 'lucide-react'
-import { Modal, Button } from '@/core/ui'
-import type { Colaborador } from '@/core/datos'
-import { useUsuarios, type EntradaUsuario } from '../hooks/useUsuarios'
-import { UsuarioForm } from '../components/UsuarioForm'
-import { UsuarioCard } from '../components/UsuarioCard'
 
-function generarClave(): string {
-  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
-  let s = ''
-  for (let i = 0; i < 10; i++) s += abc[Math.floor(Math.random() * abc.length)]
-  return s
+const ROLES: Record<RolUsuario, string> = {
+  admin: 'Administrador',
+  operador: 'Operador',
+  lectura: 'Lectura',
 }
 
 export function UsuariosPage() {
-  const { usuarios, sinCuenta, guardar, restablecerClave, deshabilitar, habilitar } = useUsuarios()
-  const [abierto, setAbierto] = useState(false)
-  const [editando, setEditando] = useState<Colaborador | undefined>(undefined)
-  // Reset de contraseña
-  const [reset, setReset] = useState<Colaborador | undefined>(undefined)
-  const [clave, setClave] = useState('')
-  const [copiado, setCopiado] = useState(false)
-  const [aplicado, setAplicado] = useState(false)
+  const { session } = useSession()
+  const client = useQueryClient()
+  const confirmar = useConfirmar()
+  const clave = ['cuentas-autorizadas', session?.user.id]
+  const cuentas = useQuery({
+    queryKey: clave,
+    queryFn: usuariosService.list,
+    enabled: Boolean(session),
+    refetchOnWindowFocus: 'always',
+  })
+  const actualizar = useMutation({
+    mutationFn: async ({ id, cambios }: { id: string; cambios: Partial<Pick<Usuario, 'acceso_autorizado' | 'rol'>> }) => {
+      const { error } = await supabase.from('usuarios')
+        .update(cambios)
+        .eq('id', id)
+        .select('id')
+        .single()
+      if (error) throw error
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: clave }),
+  })
 
-  const activos = usuarios.filter((u) => !u.cuentaDeshabilitada).length
-
-  function nuevo() {
-    setEditando(undefined)
-    setAbierto(true)
-  }
-  function editar(c: Colaborador) {
-    setEditando(c)
-    setAbierto(true)
-  }
-  function onGuardar(datos: EntradaUsuario) {
-    guardar(datos)
-    setAbierto(false)
-  }
-  function abrirReset(c: Colaborador) {
-    setReset(c)
-    setClave(generarClave())
-    setCopiado(false)
-    setAplicado(false)
-  }
-  function aplicarReset() {
-    if (reset) {
-      restablecerClave(reset.id, clave)
-      setAplicado(true)
-    }
-  }
-  function copiarClave() {
-    navigator.clipboard?.writeText(clave).then(() => {
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 1400)
+  async function alternarAcceso(cuenta: Usuario) {
+    const autorizado = !cuenta.acceso_autorizado
+    const ok = await confirmar({
+      titulo: autorizado ? '¿Autorizar acceso?' : '¿Revocar acceso?',
+      mensaje: cuenta.email,
+      textoConfirmar: autorizado ? 'Autorizar' : 'Revocar',
+      peligro: !autorizado,
     })
+    if (ok) actualizar.mutate({ id: cuenta.id, cambios: { acceso_autorizado: autorizado } })
   }
 
   return (
     <section className="page">
-      <header className="page__header page__header--fila">
-        <div>
-          <h1 className="page__title">Usuarios</h1>
-          <p className="page__subtitle">
-            {usuarios.length} con cuenta · {activos} con acceso activo
-          </p>
-        </div>
-        <button className="btn btn--primary btn--icono" onClick={nuevo}>
-          <Plus size={16} /> Nuevo usuario
-        </button>
+      <header className="page__header">
+        <h1 className="page__title">Usuarios</h1>
+        <p className="page__subtitle">Autoriza las cuentas invitadas y asigna sus permisos de acceso.</p>
       </header>
 
-      {usuarios.length === 0 ? (
-        <div className="vacio">
-          <Users size={30} strokeWidth={1.5} />
-          <p>Aún no hay usuarios con acceso. Da acceso a un colaborador.</p>
-          <button className="btn btn--primary btn--icono" onClick={nuevo}>
-            <Plus size={16} /> Dar el primer acceso
-          </button>
-        </div>
-      ) : (
-        <div className="usr-grid">
-          {usuarios.map((u) => (
-            <UsuarioCard
-              key={u.id}
-              usuario={u}
-              onEditar={() => editar(u)}
-              onReset={() => abrirReset(u)}
-              onAlternarAcceso={() =>
-                u.cuentaDeshabilitada ? habilitar(u.id) : deshabilitar(u.id)
-              }
-            />
-          ))}
-        </div>
-      )}
-
-      <Modal
-        abierto={abierto}
-        onCerrar={() => setAbierto(false)}
-        titulo={editando ? `Permisos · ${editando.nombre}` : 'Nuevo usuario'}
-        ancho={680}
-      >
-        <UsuarioForm
-          inicial={editando}
-          disponibles={sinCuenta}
-          onGuardar={onGuardar}
-          onCancelar={() => setAbierto(false)}
-        />
-      </Modal>
-
-      <Modal
-        abierto={!!reset}
-        onCerrar={() => setReset(undefined)}
-        titulo={`Restablecer contraseña · ${reset?.nombre ?? ''}`}
-      >
-        <div className="reset">
-          <p className="field__hint">
-            Se generará una contraseña temporal. Compártela de forma segura; el usuario deberá
-            cambiarla al entrar (en la fase con backend).
-          </p>
-          <div className="reset__clave">
-            <code>{clave}</code>
-            <button className="icono-btn" onClick={() => setClave(generarClave())} title="Regenerar">
-              <RefreshCw size={15} />
-            </button>
-            <button className="icono-btn" onClick={copiarClave} title="Copiar">
-              {copiado ? <Check size={15} /> : <Copy size={15} />}
-            </button>
-          </div>
-          {aplicado && <p className="reset__ok">Contraseña temporal aplicada.</p>}
-          <div className="form-acciones">
-            <Button type="button" variant="ghost" onClick={() => setReset(undefined)}>
-              {aplicado ? 'Cerrar' : 'Cancelar'}
-            </Button>
-            <Button type="button" onClick={aplicarReset} disabled={aplicado}>
-              <KeyRound size={15} /> Aplicar
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      {cuentas.isPending && session && <Spinner label="Cargando cuentas…" />}
+      {cuentas.isError && <p role="alert">No se pudo cargar la lista de cuentas.</p>}
+      {actualizar.isError && <p role="alert">No se pudo guardar el cambio de acceso.</p>}
+      <div className="usr-grid">
+        {cuentas.data?.map((cuenta) => {
+          const propia = cuenta.id === session?.user.id
+          return (
+            <article key={cuenta.id} className="card">
+              <h2>{cuenta.nombre || cuenta.email}</h2>
+              {cuenta.nombre && <p>{cuenta.email}</p>}
+              <p>{cuenta.acceso_autorizado ? 'Acceso autorizado' : 'Sin acceso'}</p>
+              <label>
+                Rol{' '}
+                <select
+                  value={cuenta.rol}
+                  disabled={propia || actualizar.isPending}
+                  onChange={(e) => actualizar.mutate({
+                    id: cuenta.id,
+                    cambios: { rol: e.target.value as RolUsuario },
+                  })}
+                >
+                  {Object.entries(ROLES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                </select>
+              </label>
+              {!propia && (
+                <Button type="button" disabled={actualizar.isPending} onClick={() => void alternarAcceso(cuenta)}>
+                  {cuenta.acceso_autorizado ? 'Revocar acceso' : 'Autorizar acceso'}
+                </Button>
+              )}
+            </article>
+          )
+        })}
+      </div>
     </section>
   )
 }

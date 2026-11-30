@@ -11,6 +11,15 @@ update public.usuarios set rol = 'admin' where email = 'rls-admin@example.invali
 insert into public.tags (id, nombre) values ('rls-prueba', 'Etiqueta de prueba');
 insert into public.herramientas (id, nombre) values ('rls-prueba', 'Herramienta de prueba');
 
+do $$
+begin
+  if exists (select from information_schema.columns where table_schema = 'public'
+      and table_name = 'usuarios' and column_name = 'acceso_autorizado') then
+    update public.usuarios set acceso_autorizado = true where email like 'rls-%@example.invalid';
+  end if;
+end;
+$$;
+
 set local role anon;
 do $$
 begin

@@ -52,3 +52,9 @@ psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 
 1. Publica el cliente que usa `leer_herramientas_seguras` y `guardar_herramienta_segura`. Ese cliente conserva compatibilidad con el esquema previo mientras las funciones no existan.
 2. Aplica `0010_boveda_cifrada.sql` en una transacción. La versión anterior del cliente seguirá viendo los metadatos de herramientas, pero requerirá actualizarse para consultar y guardar accesos.
 3. Verifica la lectura, edición y eliminación con un administrador. El archivo `tests/boveda_cifrada.sql` está diseñado para ejecutarse dentro de una transacción de prueba que termina en rollback. Usa datos sintéticos al probar.
+
+## Altas por invitación
+
+En producción el registro público está desactivado. En Authentication > Users, invita únicamente el correo aprobado y dirige el enlace a `https://systems-development.vercel.app/login`. Una vez creada la cuenta, asigna su rol y autoriza su acceso en Usuarios. Una cuenta invitada no puede leer datos operativos hasta recibir autorización. La opción Revocar acceso bloquea el acceso a los datos incluso si la sesión de Auth sigue abierta.
+
+En una instancia nueva, crea primero la cuenta administradora en Auth y asigna `rol = 'admin'` y `acceso_autorizado = true` en su perfil desde SQL Editor.

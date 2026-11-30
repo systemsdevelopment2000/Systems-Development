@@ -45,8 +45,8 @@ npx supabase db reset
 npm run dev            # http://localhost:5173
 ```
 
-> Primer acceso: regístrate/crea un usuario en Supabase Auth. Para volverlo admin:
-> `update public.usuarios set rol = 'admin' where email = 'tu@correo.com';`
+> Primer acceso: crea un usuario en Supabase Auth. Para volverlo admin:
+> `update public.usuarios set rol = 'admin', acceso_autorizado = true where email = 'tu@correo.com';`
 
 ## Scripts
 

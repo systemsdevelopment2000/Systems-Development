@@ -24,7 +24,6 @@ import { useDatos } from '@/core/datos'
 import { useSonido } from '@/core/sonido'
 import { Button } from '@/core/ui'
 import { LoginForm } from '../components/LoginForm'
-import { RegisterForm } from '../components/RegisterForm'
 import { ForgotForm } from '../components/ForgotForm'
 import {
   MaquetaHeroWorkstation,
@@ -34,7 +33,7 @@ import {
   MaquetaMembreteDoc,
 } from '../components/StorytellingVisuals'
 
-type AuthModo = 'login' | 'registro' | 'recuperar'
+type AuthModo = 'login' | 'recuperar'
 
 const CAPITULOS = [
   {
@@ -813,15 +812,6 @@ export function OnePage() {
             <button
               type="button"
               role="tab"
-              aria-selected={modo === 'registro'}
-              className={'op-tab' + (modo === 'registro' ? ' is-active' : '')}
-              onClick={() => setModo('registro')}
-            >
-              Registro
-            </button>
-            <button
-              type="button"
-              role="tab"
               aria-selected={modo === 'recuperar'}
               className={'op-tab' + (modo === 'recuperar' ? ' is-active' : '')}
               onClick={() => setModo('recuperar')}
@@ -833,12 +823,10 @@ export function OnePage() {
           <div className="op-auth__header">
             <h3 className="op-auth__tit">
               {modo === 'login' && 'Iniciar Sesión'}
-              {modo === 'registro' && 'Crear Cuenta de Usuario'}
               {modo === 'recuperar' && 'Recuperar Contraseña'}
             </h3>
             <p className="op-auth__sub">
               {modo === 'login' && 'Ingresa a la plataforma operativa de la empresa.'}
-              {modo === 'registro' && 'Forma parte del equipo de Systems Development.'}
               {modo === 'recuperar' && 'Te enviaremos las instrucciones de recuperación.'}
             </p>
           </div>
@@ -847,13 +835,8 @@ export function OnePage() {
           {modo === 'login' && (
             <LoginForm
               autoFocus={false}
-              onIrARegistro={() => scrollToAuth('registro')}
               onIrARecuperar={() => scrollToAuth('recuperar')}
             />
-          )}
-
-          {modo === 'registro' && (
-            <RegisterForm autoFocus={false} onIrALogin={() => scrollToAuth('login')} />
           )}
 
           {modo === 'recuperar' && (
@@ -902,10 +885,6 @@ export function OnePage() {
               ¿Listo para transformar la gestión de proyectos, talento y tesorería en tu empresa?
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <Button onClick={() => scrollToAuth('registro')} className="op-footer-dense__btn">
-                <span>Crear Cuenta Corporativa</span>
-                <ArrowUpRight size={16} />
-              </Button>
               <Link to="/login" style={{ textDecoration: 'none' }}>
                 <Button variant="ghost" className="op-footer-dense__btn-ghost">
                   <LogIn size={13} /> Acceso al Sistema

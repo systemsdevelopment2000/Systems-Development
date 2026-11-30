@@ -45,7 +45,10 @@ export const router = createBrowserRouter([
       { path: '/cobranza', lazy: async () => ({ Component: (await import('@/modules/finanzas')).CobranzaPage }) },
       { path: '/tasas', lazy: async () => ({ Component: (await import('@/modules/finanzas')).TasasPage }) },
       { path: '/dashboard', lazy: async () => ({ Component: (await import('@/modules/dashboard')).DashboardPage }) },
-      { path: '/usuarios', lazy: async () => ({ Component: (await import('@/modules/usuarios')).UsuariosPage }) },
+      { path: '/usuarios', lazy: async () => {
+        const { UsuariosPage } = await import('@/modules/usuarios')
+        return { Component: () => <RequireAuth admin><UsuariosPage /></RequireAuth> }
+      } },
       { path: '/herramientas', lazy: async () => ({ Component: (await import('@/modules/herramientas')).HerramientasPage }) },
       { path: '/metodologia', lazy: async () => ({ Component: (await import('@/modules/metodologia')).MetodologiaPage }) },
       { path: '/rrhh', lazy: async () => ({ Component: (await import('@/modules/rrhh')).RrhhPage }) },

@@ -2,16 +2,15 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
 import { ArrowLeft, ShieldCheck, Smartphone, Monitor } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import { supabase } from '@/core/supabase/client'
+import { esEnlaceParaClave, limpiarEnlaceParaClave, supabase } from '@/core/supabase/client'
 import { useVista } from '@/core/vista'
 import { useSonido } from '@/core/sonido'
 import { LoginForm } from '../components/LoginForm'
-import { RegisterForm } from '../components/RegisterForm'
 import { ForgotForm } from '../components/ForgotForm'
 import { ResetPasswordForm } from '../components/ResetPasswordForm'
 import '../styles/onepage.css'
 
-type AuthModo = 'login' | 'registro' | 'recuperar' | 'nueva-clave'
+type AuthModo = 'login' | 'recuperar' | 'nueva-clave'
 
 export function LoginPage() {
   const { isAuthenticated } = useAuth()
@@ -21,10 +20,13 @@ export function LoginPage() {
   const [errorRecuperacion, setErrorRecuperacion] = useState<string | null>(null)
 
   const [modo, setModo] = useState<AuthModo>(() => {
+    if (esEnlaceParaClave) return 'nueva-clave'
     if (typeof window !== 'undefined') {
       const hash = window.location.hash
       const search = window.location.search
-      if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+      if (['recovery', 'invite'].some((tipo) =>
+        new URLSearchParams(hash.slice(1)).get('type') === tipo || new URLSearchParams(search).get('type') === tipo
+      )) {
         return 'nueva-clave'
       }
       if (hash.includes('error_description') || search.includes('error_description')) {
@@ -49,7 +51,9 @@ export function LoginPage() {
           )
           setModo('recuperar')
         }
-      } else if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+      } else if (['recovery', 'invite'].some((tipo) =>
+        new URLSearchParams(hash.slice(1)).get('type') === tipo || new URLSearchParams(search).get('type') === tipo
+      )) {
         setModo('nueva-clave')
       }
     }
@@ -82,6 +86,7 @@ export function LoginPage() {
 
   function cambiarModo(nuevoModo: AuthModo) {
     sonar('tap')
+    if (modo === 'nueva-clave') limpiarEnlaceParaClave()
     setErrorRecuperacion(null)
     setModo(nuevoModo)
   }
@@ -127,15 +132,6 @@ export function LoginPage() {
           <button
             type="button"
             role="tab"
-            aria-selected={modo === 'registro'}
-            className={'op-tab' + (modo === 'registro' ? ' is-active' : '')}
-            onClick={() => cambiarModo('registro')}
-          >
-            Registro
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={modo === 'recuperar'}
             className={'op-tab' + (modo === 'recuperar' ? ' is-active' : '')}
             onClick={() => cambiarModo('recuperar')}
@@ -157,7 +153,6 @@ export function LoginPage() {
         <div className="login-subhead">
           <p className="login-subhead__desc">
             {modo === 'login' && 'Ingresa tus credenciales para acceder a la plataforma operativa.'}
-            {modo === 'registro' && 'Completa el registro en 2 pasos para incorporarte al equipo.'}
             {modo === 'recuperar' && 'Te enviaremos un enlace de recuperación seguro a tu correo.'}
             {modo === 'nueva-clave' && 'Ingresa tu nueva contraseña para actualizar el acceso a tu cuenta.'}
           </p>
@@ -167,12 +162,9 @@ export function LoginPage() {
         {modo === 'login' && (
           <LoginForm
             autoFocus={true}
-            onIrARegistro={() => cambiarModo('registro')}
             onIrARecuperar={() => cambiarModo('recuperar')}
           />
         )}
-
-        {modo === 'registro' && <RegisterForm autoFocus={true} onIrALogin={() => cambiarModo('login')} />}
 
         {modo === 'recuperar' && (
           <ForgotForm
@@ -186,6 +178,7 @@ export function LoginPage() {
           <ResetPasswordForm
             autoFocus={true}
             onCompletado={() => {
+              limpiarEnlaceParaClave()
               if (typeof window !== 'undefined') {
                 window.history.replaceState(null, '', window.location.pathname)
               }

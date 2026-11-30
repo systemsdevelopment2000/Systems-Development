@@ -5,5 +5,6 @@ export interface Usuario {
   email: string
   nombre: string | null
   rol: RolUsuario
+  acceso_autorizado: boolean
   creado_en: string
 }

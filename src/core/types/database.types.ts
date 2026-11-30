@@ -19,6 +19,7 @@ export type Database = {
           email: string
           nombre: string | null
           rol: 'admin' | 'operador' | 'lectura'
+          acceso_autorizado: boolean
           creado_en: string
         }
         Insert: {
@@ -26,6 +27,7 @@ export type Database = {
           email: string
           nombre?: string | null
           rol?: 'admin' | 'operador' | 'lectura'
+          acceso_autorizado?: boolean
           creado_en?: string
         }
         Update: {
@@ -33,6 +35,7 @@ export type Database = {
           email?: string
           nombre?: string | null
           rol?: 'admin' | 'operador' | 'lectura'
+          acceso_autorizado?: boolean
           creado_en?: string
         }
         Relationships: []
