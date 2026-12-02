@@ -10,8 +10,16 @@ import {
   KeyRound,
 } from 'lucide-react'
 import { Button, Combobox, Stepper, type PasoDef } from '@/core/ui'
-import { nuevoId, type CicloPago, type Cliente, type Herramienta, type PropietarioHerramienta, type Proyecto, type AccesoHerramienta } from '@/core/datos'
-import { primeraMayuscula } from '@/core/lib/validaciones'
+import {
+  nuevoId,
+  type CicloPago,
+  type Cliente,
+  type Herramienta,
+  type PropietarioHerramienta,
+  type Proyecto,
+  type AccesoHerramienta,
+} from '@/core/datos'
+import { esEmailValido, esUrlWebValida, primeraMayuscula } from '@/core/lib/validaciones'
 import type { EntradaHerramienta } from '../hooks/useHerramientas'
 import { CATEGORIAS_HERRAMIENTA, detectarTipoHerramienta } from '../lib/categoriasHerramientas'
 import { calcularProximoPagoPorDia } from '../hooks/useHerramientas'
@@ -39,7 +47,8 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
   // Datos principales de la herramienta
   const [nombre, setNombre] = useState(inicial?.nombre ?? '')
   const [tipoHerramienta, setTipoHerramienta] = useState(
-    inicial?.tipoHerramienta ?? (inicial?.nombre ? detectarTipoHerramienta(inicial.nombre, inicial.url) : 'base_datos'),
+    inicial?.tipoHerramienta ??
+      (inicial?.nombre ? detectarTipoHerramienta(inicial.nombre, inicial.url) : 'base_datos'),
   )
   const [url, setUrl] = useState(inicial?.url ?? '')
   const [propietario, setPropietario] = useState<PropietarioHerramienta>(
@@ -128,9 +137,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
           ? primeraMayuscula(valor)
           : valor
         : valor
-    setAccesos((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, [campo]: valorTratado } : a)),
-    )
+    setAccesos((prev) => prev.map((a) => (a.id === id ? { ...a, [campo]: valorTratado } : a)))
   }
 
   function eliminarAcceso(id: string) {
@@ -139,13 +146,11 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
   }
 
   function onCambioDiaPago(v: string) {
-    const num = v.replace(/\D/g, '')
-    if (!num) {
-      setDiaPagoMes('')
-      return
-    }
-    const val = Math.min(31, Math.max(1, Number(num)))
-    setDiaPagoMes(String(val))
+    if (!/^\d{0,2}$/.test(v)) return
+    setDiaPagoMes(v)
+    setError(null)
+    const val = Number(v)
+    if (val < 1 || val > 31) return
     // Si no hay fecha de próximo pago seleccionada o para sugerir, calcula automáticamente
     if (!proximoPago || proximoPago.length === 10) {
       setProximoPago(calcularProximoPagoPorDia(val))
@@ -157,7 +162,27 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
       setError('Debes ingresar el nombre de la herramienta o servicio.')
       return false
     }
+    if (url.trim() && url.trim() !== inicial?.url && !esUrlWebValida(url.trim())) {
+      setError('Ingresa un enlace web válido que comience con https:// o http://.')
+      return false
+    }
     setError(null)
+    return true
+  }
+
+  function validarPagos(): boolean {
+    const dia = Number(diaPagoMes)
+    if (diaPagoMes && (!Number.isInteger(dia) || dia < 1 || dia > 31)) {
+      setError('Ingresa un día de pago entre 1 y 31.')
+      return false
+    }
+    if (
+      precio &&
+      (!/^\d+(?:[.,]\d{1,2})?$/.test(precio) || !Number.isFinite(Number(precio.replace(',', '.'))))
+    ) {
+      setError('Ingresa un precio positivo o cero, con hasta dos decimales.')
+      return false
+    }
     return true
   }
 
@@ -167,6 +192,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
       e.stopPropagation()
     }
     if (paso === 0 && !validarPaso1()) return
+    if (paso === 1 && !validarPagos()) return
     const siguiente = Math.min(paso + 1, PASOS_HERRAMIENTA.length - 1)
     setPaso(siguiente)
     setError(null)
@@ -183,6 +209,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
 
   function irAlPaso(n: number) {
     if (n > 0 && !validarPaso1()) return
+    if (n > 1 && !validarPagos()) return
     setError(null)
     setPaso(n)
   }
@@ -208,6 +235,16 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
 
     if (!validarPaso1()) {
       if (!verTodo) setPaso(0)
+      return
+    }
+
+    if (!validarPagos()) {
+      if (!verTodo) setPaso(1)
+      return
+    }
+    if (accesos.some((a) => a.usuario?.includes('@') && !esEmailValido(a.usuario))) {
+      setError('Revisa el formato del correo en los accesos.')
+      if (!verTodo) setPaso(2)
       return
     }
 
@@ -238,7 +275,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
       correo: accesosFinales[0]?.usuario || undefined,
       contrasena: accesosFinales[0]?.contrasena || undefined,
       ciclo,
-      precio: precio ? Number(precio) : undefined,
+      precio: precio ? Number(precio.replace(',', '.')) : undefined,
       moneda: moneda || undefined,
       metodoPago: metodoPago.trim() || undefined,
       proximoPago: proximoPago || undefined,
@@ -289,6 +326,9 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
         <span className="field__label">URL del sitio o panel de control</span>
         <input
           className="field__input"
+          type="url"
+          autoCapitalize="none"
+          data-no-capitalize="true"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://app.servicio.com"
@@ -311,13 +351,11 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
       <div className="field" style={{ justifyContent: 'center' }}>
         <span className="field__label">Estado operativo</span>
         <label className="toggle" style={{ marginTop: 6 }}>
-          <input
-            type="checkbox"
-            checked={activa}
-            onChange={(e) => setActiva(e.target.checked)}
-          />
+          <input type="checkbox" checked={activa} onChange={(e) => setActiva(e.target.checked)} />
           <span className="toggle__sw" />
-          <span className="toggle__txt">{activa ? 'Servicio activo' : 'Servicio inactivo / pausado'}</span>
+          <span className="toggle__txt">
+            {activa ? 'Servicio activo' : 'Servicio inactivo / pausado'}
+          </span>
         </label>
       </div>
     </div>
@@ -347,9 +385,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Día</span>
           <input
             className="field__input"
-            type="number"
-            min={1}
-            max={31}
+            inputMode="numeric"
             value={diaPagoMes}
             onChange={(e) => onCambioDiaPago(e.target.value)}
             placeholder="15"
@@ -374,12 +410,15 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
         <div style={{ display: 'flex', gap: 6 }}>
           <input
             className="field__input"
-            type="number"
-            step="0.01"
-            min="0"
+            inputMode="decimal"
             style={{ flex: 1 }}
             value={precio}
-            onChange={(e) => setPrecio(e.target.value)}
+            onChange={(e) => {
+              if (/^\d*(?:[.,]\d{0,2})?$/.test(e.target.value)) {
+                setPrecio(e.target.value)
+                setError(null)
+              }
+            }}
             placeholder="0.00"
           />
           <select
@@ -419,7 +458,8 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
         <>
           <div className="field form-grid__full">
             <span className="field__label">
-              Clientes asignados <span className="field__hint">(cuentas o proyectos que comparten el servicio)</span>
+              Clientes asignados{' '}
+              <span className="field__hint">(cuentas o proyectos que comparten el servicio)</span>
             </span>
             <div className="chips-sel">
               {clientes.map((c) => {
@@ -469,7 +509,9 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
               })}
               {proyectosFiltrados.length === 0 && (
                 <span className="field__hint">
-                  {clienteIds.length ? 'Ningún proyecto vinculado a estos clientes.' : 'Selecciona un cliente para ver sus proyectos.'}
+                  {clienteIds.length
+                    ? 'Ningún proyecto vinculado a estos clientes.'
+                    : 'Selecciona un cliente para ver sus proyectos.'}
                 </span>
               )}
             </div>
@@ -478,7 +520,10 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
           {clienteIds.length > 1 && (
             <div className="field form-grid__full">
               <span className="field__label">
-                Reparto del costo <span className="field__hint">(cuenta compartida por {clienteIds.length} clientes)</span>
+                Reparto del costo{' '}
+                <span className="field__hint">
+                  (cuenta compartida por {clienteIds.length} clientes)
+                </span>
               </span>
               <Combobox
                 opciones={[
@@ -502,9 +547,17 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
   // ── SECCIÓN 3: CONTRASEÑAS Y ACCESOS QUE PARTEN DE LA HERRAMIENTA ──
   const bloqueAccesos = (
     <div className="hrr-form-accesos">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 6,
+        }}
+      >
         <p className="field__hint" style={{ margin: 0 }}>
-          Puedes registrar múltiples contraseñas, credenciales o access tokens específicos (ej. por cliente o proyecto).
+          Puedes registrar múltiples contraseñas, credenciales o access tokens específicos (ej. por
+          cliente o proyecto).
         </p>
         <button
           type="button"
@@ -562,7 +615,10 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
                     onChange={(e) => actualizarAcceso(acc.id, 'vinculaGit', e.target.checked)}
                   />
                   <span className="toggle__sw" />
-                  <span className="toggle__txt" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <span
+                    className="toggle__txt"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                  >
                     <GitBranch size={13} />
                     {acc.vinculaGit ? 'Sí, vinculado a Git' : 'No vinculado'}
                   </span>
@@ -615,7 +671,8 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
 
               <label className="field form-grid__full">
                 <span className="field__label">
-                  Access Token / Clave API <span className="field__hint">(token personal, secret key o API key)</span>
+                  Access Token / Clave API{' '}
+                  <span className="field__hint">(token personal, secret key o API key)</span>
                 </span>
                 <input
                   className="field__input mono"
@@ -645,11 +702,7 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
         )
       })}
 
-      <button
-        type="button"
-        className="hrr-btn-agregar-acc"
-        onClick={agregarAcceso}
-      >
+      <button type="button" className="hrr-btn-agregar-acc" onClick={agregarAcceso}>
         <Plus size={15} /> Agregar otra contraseña o access token
       </button>
     </div>
@@ -668,7 +721,10 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
       {verTodo ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div id="seccion-paso-servicio">
-            <div className="form-seccion form-grid__full" style={{ marginTop: 0, paddingTop: 4, borderTop: 'none' }}>
+            <div
+              className="form-seccion form-grid__full"
+              style={{ marginTop: 0, paddingTop: 4, borderTop: 'none' }}
+            >
               <span className="form-seccion__tit">1. Herramienta y Clasificación de Servicio</span>
             </div>
             {bloqueHerramienta}
@@ -683,7 +739,9 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
 
           <div id="seccion-paso-accesos">
             <div className="form-seccion form-grid__full">
-              <span className="form-seccion__tit">3. Contraseñas y Accesos que parten de la herramienta</span>
+              <span className="form-seccion__tit">
+                3. Contraseñas y Accesos que parten de la herramienta
+              </span>
             </div>
             {bloqueAccesos}
           </div>
@@ -732,7 +790,8 @@ export function HerramientaForm({ inicial, clientes, proyectos, onGuardar, onCan
             <div className="form-acciones__grupo">
               {paso < PASOS_HERRAMIENTA.length - 1 ? (
                 <Button type="button" onClick={(e) => avanzar(e)}>
-                  {paso === 0 ? 'Siguiente: Pagos y Fechas' : 'Siguiente: Contraseñas y Accesos'} <ChevronRight size={16} />
+                  {paso === 0 ? 'Siguiente: Pagos y Fechas' : 'Siguiente: Contraseñas y Accesos'}{' '}
+                  <ChevronRight size={16} />
                 </Button>
               ) : (
                 <Button type="button" onClick={guardarFinal}>

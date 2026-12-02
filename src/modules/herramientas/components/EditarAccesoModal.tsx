@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff, GitBranch, KeyRound } from 'lucide-react'
 import type { AccesoHerramienta } from '@/core/datos'
-import { primeraMayuscula } from '@/core/lib/validaciones'
+import { esEmailValido, primeraMayuscula } from '@/core/lib/validaciones'
 import { normalizarAcceso } from '../lib/accesos'
 
 interface Props {
@@ -38,6 +38,10 @@ export function EditarAccesoModal({ acceso, onGuardar, onCancelar }: Props) {
       setError('Escribe un nombre para esta credencial.')
       return
     }
+    if (form.usuario?.includes('@') && !esEmailValido(form.usuario)) {
+      setError('Ingresa un correo electrónico válido.')
+      return
+    }
     onGuardar(normalizarAcceso(form))
   }
 
@@ -70,7 +74,10 @@ export function EditarAccesoModal({ acceso, onGuardar, onCancelar }: Props) {
               onChange={(e) => cambiar('vinculaGit', e.target.checked)}
             />
             <span className="toggle__sw" />
-            <span className="toggle__txt" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span
+              className="toggle__txt"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+            >
               <GitBranch size={13} />
               {form.vinculaGit ? 'Sí, vinculado a Git' : 'No vinculado'}
             </span>

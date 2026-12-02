@@ -2,7 +2,14 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button, SubirImagen, Combobox, Stepper, type PasoDef } from '@/core/ui'
 import type { Cliente, MedioComunicacion } from '@/core/datos'
-import { primeraMayuscula } from '@/core/lib/validaciones'
+import {
+  esEmailValido,
+  esTelefonoValido,
+  primeraMayuscula,
+  soloLetras,
+  soloLetrasTexto,
+  soloTelefono,
+} from '@/core/lib/validaciones'
 import type { EntradaCliente } from '../hooks/useClientes'
 
 interface Props {
@@ -53,7 +60,9 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
     if (documento.trim()) {
       const digitos = documento.replace(/\D/g, '')
       if (digitos.length < 5) {
-        setError(`El número de ${tipoDocumento === 'rif' ? 'RIF' : 'cédula'} debe tener al menos 5 dígitos.`)
+        setError(
+          `El número de ${tipoDocumento === 'rif' ? 'RIF' : 'cédula'} debe tener al menos 5 dígitos.`,
+        )
         return false
       }
     }
@@ -66,20 +75,19 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
       setError('El número de teléfono institucional es obligatorio.')
       return false
     }
-    const telDigitos = telefono.replace(/\D/g, '')
-    if (telDigitos.length < 7) {
-      setError('El número de teléfono debe contener al menos 7 dígitos.')
+    if (!esTelefonoValido(telefono)) {
+      setError('Ingresa un teléfono institucional válido (7 a 15 dígitos).')
       return false
     }
-    if (correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+    if (correo.trim() && !esEmailValido(correo)) {
       setError('El correo institucional no tiene un formato válido (ej. contacto@empresa.com).')
       return false
     }
-    if (respTel.trim() && respTel.replace(/\D/g, '').length < 7) {
-      setError('El teléfono del responsable debe contener al menos 7 dígitos.')
+    if (respTel.trim() && !esTelefonoValido(respTel)) {
+      setError('Ingresa un teléfono válido para el responsable (7 a 15 dígitos).')
       return false
     }
-    if (respCorreo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respCorreo.trim())) {
+    if (respCorreo.trim() && !esEmailValido(respCorreo)) {
       setError('El correo del responsable no tiene un formato válido.')
       return false
     }
@@ -175,7 +183,9 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
           autoFocus={!inicial}
           value={nombre}
           onChange={(e) => {
-            setNombre(primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s.'&-]/g, '')))
+            setNombre(
+              primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s.'&-]/g, '')),
+            )
             setError(null)
           }}
           placeholder="Ej. Comercial El Roble, C.A."
@@ -222,7 +232,11 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
         <input
           className="field__input"
           value={ubicacion}
-          onChange={(e) => setUbicacion(primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s,.-]/g, '')))}
+          onChange={(e) =>
+            setUbicacion(
+              primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s,.-]/g, '')),
+            )
+          }
           placeholder="Puerto Ordaz, Bolívar"
         />
       </label>
@@ -241,7 +255,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
           required
           value={telefono}
           onChange={(e) => {
-            setTelefono(e.target.value.replace(/[^\d+-\s]/g, ''))
+            setTelefono(soloTelefono(e.target.value))
             setError(null)
           }}
           placeholder="0414-1234567"
@@ -287,7 +301,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
           className="field__input"
           value={respNombre}
           onChange={(e) => {
-            setRespNombre(primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s.'-]/g, '')))
+            setRespNombre(soloLetras(e.target.value))
             setError(null)
           }}
           placeholder="Ej. Juan Pérez"
@@ -300,7 +314,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
           className="field__input"
           value={respCargo}
           onChange={(e) => {
-            setRespCargo(primeraMayuscula(e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,./-]/g, '')))
+            setRespCargo(soloLetrasTexto(e.target.value))
             setError(null)
           }}
           placeholder="Gerente de Operaciones"
@@ -314,7 +328,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
           type="tel"
           value={respTel}
           onChange={(e) => {
-            setRespTel(e.target.value.replace(/[^\d+-\s]/g, ''))
+            setRespTel(soloTelefono(e.target.value))
             setError(null)
           }}
           placeholder="0412-9876543"
@@ -372,7 +386,10 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
       {verTodo ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div id="seccion-paso-identidad">
-            <div className="form-seccion form-grid__full" style={{ marginTop: 0, paddingTop: 4, borderTop: 'none' }}>
+            <div
+              className="form-seccion form-grid__full"
+              style={{ marginTop: 0, paddingTop: 4, borderTop: 'none' }}
+            >
               <span className="form-seccion__tit">1. Identidad y Datos Fiscales</span>
             </div>
             {bloqueIdentidad}
@@ -414,9 +431,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
               Cancelar
             </Button>
             <div className="form-acciones__grupo">
-              <Button type="submit">
-                {inicial ? 'Guardar cambios' : 'Registrar cliente'}
-              </Button>
+              <Button type="submit">{inicial ? 'Guardar cambios' : 'Registrar cliente'}</Button>
             </div>
           </>
         ) : (
@@ -439,9 +454,7 @@ export function ClienteForm({ inicial, onGuardar, onCancelar }: Props) {
                   Siguiente <ChevronRight size={16} />
                 </Button>
               ) : (
-                <Button type="submit">
-                  {inicial ? 'Guardar cambios' : 'Registrar cliente'}
-                </Button>
+                <Button type="submit">{inicial ? 'Guardar cambios' : 'Registrar cliente'}</Button>
               )}
             </div>
           </>

@@ -45,7 +45,7 @@ export function soloDecimal(val: string): string {
 
 /** Filtra caracteres de formato telefónico (+, números, guiones y espacios). */
 export function soloTelefono(val: string): string {
-  return val.replace(/[^\d+-\s]/g, '')
+  return val.replace(/[^0-9+() -]/g, '').replace(/(?!^)\+/g, '')
 }
 
 /** Filtra números de cédula venezolana (V-, E-, números y guión). */
@@ -62,4 +62,30 @@ export function formatoRif(val: string): string {
 export function esEmailValido(correo: string): boolean {
   if (!correo || !correo.trim()) return false
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())
+}
+
+/** Acepta un teléfono local o internacional con separadores habituales. */
+export function esTelefonoValido(valor: string): boolean {
+  const telefono = valor.trim()
+  const digitos = soloNumeros(telefono)
+  return (
+    digitos.length >= 7 &&
+    digitos.length <= 15 &&
+    /^\+?(?:\d|\(\d+\))(?:[ -]?(?:\d|\(\d+\)))*$/.test(telefono)
+  )
+}
+
+/** Comprueba enlaces web de herramientas. */
+export function esUrlWebValida(valor: string): boolean {
+  try {
+    const url = new URL(valor)
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    )
+  } catch {
+    return false
+  }
 }

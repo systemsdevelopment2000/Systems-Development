@@ -1,7 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Button, SubirImagen } from '@/core/ui'
 import type { Colaborador } from '@/core/datos'
-import { soloLetras, soloLetrasTexto, formatoCedula } from '@/core/lib/validaciones'
+import {
+  esEmailValido,
+  esTelefonoValido,
+  soloTelefono,
+  soloLetras,
+  soloLetrasTexto,
+  formatoCedula,
+} from '@/core/lib/validaciones'
 import type { EntradaColaborador } from '../hooks/useColaboradores'
 
 interface Props {
@@ -21,8 +28,27 @@ export function ColaboradorForm({ inicial, onGuardar, onCancelar }: Props) {
   const [activo, setActivo] = useState(inicial?.activo ?? true)
   const [esUsuario, setEsUsuario] = useState(inicial?.esUsuario ?? true)
 
+  const [error, setError] = useState('')
+
   function submit(e: FormEvent) {
     e.preventDefault()
+    setError('')
+    if (
+      !nombre.trim() ||
+      !/\p{L}/u.test(nombre) ||
+      soloLetras(nombre).toLowerCase() !== nombre.toLowerCase()
+    ) {
+      setError('Ingresa un nombre válido.')
+      return
+    }
+    if (telefono.trim() && !esTelefonoValido(telefono)) {
+      setError('Ingresa un teléfono válido (7 a 15 dígitos).')
+      return
+    }
+    if (correo.trim() && !esEmailValido(correo)) {
+      setError('Ingresa un correo electrónico válido.')
+      return
+    }
     onGuardar({
       id: inicial?.id,
       nombre: nombre.trim(),
@@ -103,10 +129,16 @@ export function ColaboradorForm({ inicial, onGuardar, onCancelar }: Props) {
           className="field__input"
           type="tel"
           value={telefono}
-          onChange={(e) => setTelefono(e.target.value.replace(/[^\d+-\s]/g, ''))}
+          onChange={(e) => setTelefono(soloTelefono(e.target.value))}
           placeholder="0414-1230000"
         />
       </label>
+
+      {error && (
+        <p className="form-grid__full form__error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="form-grid__full toggles">
         <label className="toggle">
