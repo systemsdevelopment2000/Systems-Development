@@ -1,11 +1,11 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home,
   FolderKanban,
   KanbanSquare,
   Wallet,
-  LayoutGrid,
+  Menu,
   LogOut,
   X,
   ChevronLeft,
@@ -26,6 +26,22 @@ const NAV_MOVIL = [
   { to: '/cobranza', label: 'Cobros', Icon: Wallet },
 ]
 
+function enlaceMovil({ to, label, Icon }: (typeof NAV_MOVIL)[number]) {
+  return (
+    <NavLink
+      key={to}
+      to={to}
+      className={({ isActive }) => (isActive ? 'on' : '')}
+      onClick={() => vibrar()}
+    >
+      <span className="movil__nav-icono">
+        <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+      </span>
+      <span>{label}</span>
+    </NavLink>
+  )
+}
+
 /**
  * Cáscara de la vista móvil.
  *
@@ -39,6 +55,15 @@ export function ShellMovil() {
   const nav = useNavigate()
   const ruta = useLocation()
   const [hoja, setHoja] = useState(false)
+  const botonMenu = useRef<HTMLButtonElement>(null)
+  const botonCerrar = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!hoja) return
+    const disparador = botonMenu.current
+    botonCerrar.current?.focus()
+    return () => disparador?.focus()
+  }, [hoja])
   const [cuentaAbierta, setCuentaAbierta] = useState(false)
 
   // Encontrar colaborador vinculado
@@ -88,13 +113,17 @@ export function ShellMovil() {
     },
   })
 
-  const moduloActual = MODULOS_MOVIL.flatMap((g) => g.items).find((m) =>
-    ruta.pathname.startsWith(m.to),
+  const moduloActual = MODULOS_MOVIL.flatMap((g) => g.items)
+    .reverse()
+    .find((m) => ruta.pathname === m.to || ruta.pathname.startsWith(m.to + '/'))
+
+  const enOtroModulo = !NAV_MOVIL.some(
+    ({ to }) => ruta.pathname === to || ruta.pathname.startsWith(to + '/'),
   )
 
   return (
     <div className="movil" ref={refGestos}>
-      <header className="movil__top">
+      <header className="movil__top" inert={hoja}>
         {puedeVolver ? (
           <button
             className="movil__volver"
@@ -130,17 +159,14 @@ export function ShellMovil() {
               style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }}
             />
           ) : (
-            <div
-              className="user-avatar"
-              style={{ width: 24, height: 24, fontSize: 10 }}
-            >
+            <div className="user-avatar" style={{ width: 24, height: 24, fontSize: 10 }}>
               {iniciales}
             </div>
           )}
         </button>
       </header>
 
-      <main className="movil__main">
+      <main className="movil__main" inert={hoja}>
         <Outlet />
       </main>
 
@@ -149,13 +175,28 @@ export function ShellMovil() {
       {/* Hoja inferior con todo el sistema: en un teléfono, una barra de cuatro
           destinos no puede ser el único acceso a diecisiete pantallas. */}
       {hoja && (
-        <div className="movil-hoja" role="dialog" aria-label="Todos los módulos">
+        <div
+          className="movil-hoja"
+          id="modulos-movil"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modulos-movil-titulo"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setHoja(false)
+          }}
+        >
           <div className="movil-hoja__velo" onClick={() => setHoja(false)} />
           <div className="movil-hoja__panel">
             <div className="movil-hoja__asa" aria-hidden="true" />
             <header className="movil-hoja__cab">
-              <h2>Todo el sistema</h2>
-              <button className="icono-btn" onClick={() => setHoja(false)} aria-label="Cerrar">
+              <h2 id="modulos-movil-titulo">Módulos</h2>
+              <button
+                ref={botonCerrar}
+                type="button"
+                className="icono-btn"
+                onClick={() => setHoja(false)}
+                aria-label="Cerrar menú"
+              >
                 <X size={16} />
               </button>
             </header>
@@ -250,7 +291,11 @@ export function ShellMovil() {
                         className={({ isActive }) =>
                           'movil-hoja__item' + (isActive ? ' is-on' : '')
                         }
-                        onClick={() => vibrar()}
+                        end={m.to === '/reuniones'}
+                        onClick={() => {
+                          vibrar()
+                          setHoja(false)
+                        }}
                       >
                         <m.Icon size={19} strokeWidth={1.75} />
                         <span>{m.label}</span>
@@ -264,31 +309,29 @@ export function ShellMovil() {
         </div>
       )}
 
-      <nav className="movil__nav">
-        {NAV_MOVIL.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) => (isActive ? 'on' : '')}
-            onClick={() => vibrar()}
-          >
-            <item.Icon size={20} strokeWidth={1.75} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
+      <nav className="movil__nav" aria-label="Navegación principal" inert={hoja}>
+        {NAV_MOVIL.slice(0, 2).map(enlaceMovil)}
 
         <button
+          ref={botonMenu}
           type="button"
-          className={hoja ? 'on' : ''}
+          className="movil__nav-menu"
+          data-current={enOtroModulo || undefined}
           onClick={() => {
             vibrar()
-            setHoja((v) => !v)
+            setHoja(true)
           }}
+          aria-haspopup="dialog"
           aria-expanded={hoja}
+          aria-controls={hoja ? 'modulos-movil' : undefined}
         >
-          <LayoutGrid size={20} strokeWidth={1.75} />
-          <span>Todo</span>
+          <span className="movil__nav-menu-icono">
+            <Menu size={22} aria-hidden="true" />
+          </span>
+          <span>Menú</span>
         </button>
+
+        {NAV_MOVIL.slice(2).map(enlaceMovil)}
       </nav>
 
       <ModalMiCuenta abierto={cuentaAbierta} onCerrar={() => setCuentaAbierta(false)} />
