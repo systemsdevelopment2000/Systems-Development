@@ -442,6 +442,9 @@ p, span, label, input, textarea, select, button {
   min-width: 0;
 }
 .topbar {
+  position: relative;
+  /* Mantiene los menus de cabecera por encima de las barras de los modulos. */
+  z-index: 50;
   height: 60px;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 72%, transparent);
