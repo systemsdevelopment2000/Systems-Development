@@ -151,6 +151,7 @@ export function ShellMovil() {
             setCapa('cuenta')
           }}
           aria-label="Mi Cuenta"
+          data-sonido="ninguno"
           title={`Mi Cuenta (${nombreUsuario})`}
           style={{ padding: 2 }}
         >
@@ -259,6 +260,7 @@ export function ShellMovil() {
                     type="button"
                     className="btn btn--ghost"
                     style={{ fontSize: 11.5, padding: '4px 10px' }}
+                    data-sonido="ninguno"
                     onClick={() => {
                       vibrar()
                       setCapa('cuenta')

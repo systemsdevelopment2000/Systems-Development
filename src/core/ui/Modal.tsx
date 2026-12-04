@@ -1,4 +1,4 @@
-import { useContext, useEffect, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { reproducir } from '@/core/sonido'
@@ -26,11 +26,23 @@ export function Modal({
   cerrarAlClickFondo = false,
 }: Props) {
   const destino = useContext(DestinoModal)
+  const cerrarActual = useRef(onCerrar)
+  const estabaAbierto = useRef(false)
+
+  useEffect(() => {
+    cerrarActual.current = onCerrar
+  }, [onCerrar])
+
+  useEffect(() => {
+    if (estabaAbierto.current === abierto) return
+    estabaAbierto.current = abierto
+    reproducir(abierto ? 'abrir' : 'cerrar')
+  }, [abierto])
+
   useEffect(() => {
     if (!abierto) return
-    reproducir('abrir')
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCerrar()
+      if (e.key === 'Escape') cerrarActual.current()
     }
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
@@ -38,9 +50,8 @@ export function Modal({
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
-      reproducir('cerrar')
     }
-  }, [abierto, onCerrar])
+  }, [abierto])
 
   if (!abierto) return null
   if (typeof document === 'undefined') return null
@@ -67,7 +78,13 @@ export function Modal({
       >
         <header className="modal__head">
           <h2 className="modal__title">{titulo}</h2>
-          <button type="button" className="modal__close" onClick={onCerrar} aria-label="Cerrar">
+          <button
+            type="button"
+            className="modal__close"
+            onClick={onCerrar}
+            aria-label="Cerrar"
+            data-sonido="ninguno"
+          >
             <X size={18} />
           </button>
         </header>

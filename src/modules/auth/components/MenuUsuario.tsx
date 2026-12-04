@@ -93,12 +93,10 @@ export function MenuUsuario() {
   }, [menuAbierto])
 
   function alternarMenu() {
-    sonar('tap')
     setMenuAbierto(!menuAbierto)
   }
 
   function abrirMiCuenta() {
-    sonar('abrir')
     setMenuAbierto(false)
     setModalAbierto(true)
   }
@@ -192,6 +190,7 @@ export function MenuUsuario() {
                 className="user-menu__item"
                 role="menuitem"
                 onClick={abrirMiCuenta}
+                data-sonido="ninguno"
               >
                 <div className="user-menu__item-left">
                   <span className="user-menu__item-icon">
