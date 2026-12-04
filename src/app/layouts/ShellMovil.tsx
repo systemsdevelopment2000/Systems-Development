@@ -16,6 +16,7 @@ import { RecordatoriosPagos } from '@/modules/herramientas'
 import { BuscadorGlobal } from '@/core/buscador'
 import { env } from '@/core/config/env'
 import { useGestos, vibrar } from '@/core/hooks/useGestos'
+import { DestinoModal } from '@/core/ui/destinoModal'
 import { MODULOS_MOVIL } from './navMovil'
 
 /** Lo que se alcanza con el pulgar: cuatro destinos y el acceso a todo lo demás. */
@@ -54,7 +55,9 @@ export function ShellMovil() {
   const { estado } = useDatos()
   const nav = useNavigate()
   const ruta = useLocation()
-  const [hoja, setHoja] = useState(false)
+  const [capa, setCapa] = useState<'menu' | 'cuenta' | null>(null)
+  const [destinoModal, setDestinoModal] = useState<HTMLDivElement | null>(null)
+  const hoja = capa === 'menu'
   const botonMenu = useRef<HTMLButtonElement>(null)
   const botonCerrar = useRef<HTMLButtonElement>(null)
 
@@ -64,7 +67,6 @@ export function ShellMovil() {
     botonCerrar.current?.focus()
     return () => disparador?.focus()
   }, [hoja])
-  const [cuentaAbierta, setCuentaAbierta] = useState(false)
 
   // Encontrar colaborador vinculado
   const colabActual = useMemo(() => {
@@ -99,7 +101,7 @@ export function ShellMovil() {
   // Al cambiar de pantalla se cierra la hoja y se sube el scroll: en una app,
   // una pantalla nueva empieza arriba.
   useEffect(() => {
-    setHoja(false)
+    setCapa((actual) => actual === 'menu' ? null : actual)
     document.querySelector('.movil__main')?.scrollTo({ top: 0 })
   }, [ruta.pathname])
 
@@ -123,7 +125,7 @@ export function ShellMovil() {
 
   return (
     <div className="movil" ref={refGestos}>
-      <header className="movil__top" inert={hoja}>
+      <header className="movil__top" inert={capa !== null}>
         {puedeVolver ? (
           <button
             className="movil__volver"
@@ -146,7 +148,7 @@ export function ShellMovil() {
           className="icono-btn"
           onClick={() => {
             vibrar()
-            setCuentaAbierta(true)
+            setCapa('cuenta')
           }}
           aria-label="Mi Cuenta"
           title={`Mi Cuenta (${nombreUsuario})`}
@@ -166,8 +168,10 @@ export function ShellMovil() {
         </button>
       </header>
 
-      <main className="movil__main" inert={hoja}>
-        <Outlet />
+      <main className="movil__main" inert={capa !== null}>
+        <DestinoModal.Provider value={destinoModal}>
+          <Outlet />
+        </DestinoModal.Provider>
       </main>
 
       <RecordatoriosPagos />
@@ -182,10 +186,10 @@ export function ShellMovil() {
           aria-modal="true"
           aria-labelledby="modulos-movil-titulo"
           onKeyDown={(event) => {
-            if (event.key === 'Escape') setHoja(false)
+            if (event.key === 'Escape') setCapa(null)
           }}
         >
-          <div className="movil-hoja__velo" onClick={() => setHoja(false)} />
+          <div className="movil-hoja__velo" onClick={() => setCapa(null)} />
           <div className="movil-hoja__panel">
             <div className="movil-hoja__asa" aria-hidden="true" />
             <header className="movil-hoja__cab">
@@ -194,7 +198,7 @@ export function ShellMovil() {
                 ref={botonCerrar}
                 type="button"
                 className="icono-btn"
-                onClick={() => setHoja(false)}
+                onClick={() => setCapa(null)}
                 aria-label="Cerrar menú"
               >
                 <X size={16} />
@@ -257,8 +261,7 @@ export function ShellMovil() {
                     style={{ fontSize: 11.5, padding: '4px 10px' }}
                     onClick={() => {
                       vibrar()
-                      setHoja(false)
-                      setCuentaAbierta(true)
+                      setCapa('cuenta')
                     }}
                   >
                     Cuenta
@@ -269,7 +272,7 @@ export function ShellMovil() {
                     style={{ color: '#f87171' }}
                     onClick={() => {
                       vibrar()
-                      setHoja(false)
+                      setCapa(null)
                       void signOut()
                     }}
                     aria-label="Cerrar Sesión"
@@ -294,7 +297,7 @@ export function ShellMovil() {
                         end={m.to === '/reuniones'}
                         onClick={() => {
                           vibrar()
-                          setHoja(false)
+                          setCapa(null)
                         }}
                       >
                         <m.Icon size={19} strokeWidth={1.75} />
@@ -309,7 +312,7 @@ export function ShellMovil() {
         </div>
       )}
 
-      <nav className="movil__nav" aria-label="Navegación principal" inert={hoja}>
+      <nav className="movil__nav" aria-label="Navegación principal" inert={capa !== null}>
         {NAV_MOVIL.slice(0, 2).map(enlaceMovil)}
 
         <button
@@ -319,7 +322,7 @@ export function ShellMovil() {
           data-current={enOtroModulo || undefined}
           onClick={() => {
             vibrar()
-            setHoja(true)
+            setCapa('menu')
           }}
           aria-haspopup="dialog"
           aria-expanded={hoja}
@@ -334,7 +337,10 @@ export function ShellMovil() {
         {NAV_MOVIL.slice(2).map(enlaceMovil)}
       </nav>
 
-      <ModalMiCuenta abierto={cuentaAbierta} onCerrar={() => setCuentaAbierta(false)} />
+      <div ref={setDestinoModal} />
+      <DestinoModal.Provider value={destinoModal}>
+        <ModalMiCuenta abierto={capa === 'cuenta'} onCerrar={() => setCapa(null)} />
+      </DestinoModal.Provider>
     </div>
   )
 }

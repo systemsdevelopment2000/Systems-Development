@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from 'react'
+import { useContext, useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { reproducir } from '@/core/sonido'
+import { DestinoModal } from './destinoModal'
 
 interface Props {
   abierto: boolean
@@ -24,6 +25,7 @@ export function Modal({
   pie,
   cerrarAlClickFondo = false,
 }: Props) {
+  const destino = useContext(DestinoModal)
   useEffect(() => {
     if (!abierto) return
     reproducir('abrir')
@@ -74,6 +76,6 @@ export function Modal({
         {pie && <footer className="modal__foot">{pie}</footer>}
       </div>
     </div>,
-    document.body,
+    destino ?? document.body,
   )
 }

@@ -103,12 +103,15 @@
 /* ---------- Shell móvil ---------- */
 .movil {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--bg);
 }
 .movil__top {
+  position: relative;
+  z-index: 2;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -121,12 +124,15 @@
   backdrop-filter: blur(10px);
 }
 .movil__main {
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 .movil__nav {
+  position: relative;
+  z-index: 1;
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

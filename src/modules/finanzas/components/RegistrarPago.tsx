@@ -47,7 +47,10 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
   const { cobranza, presupuesto } = cuenta
   const pendientes = cobranza.cuotas.filter((c) => c.saldo > 0.009)
   const [cuotaId, setCuotaId] = useState(pendientes[0]?.id ?? cobranza.cuotas[0]?.id ?? '')
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10))
+  const [fecha, setFecha] = useState(() => {
+    const hoy = new Date()
+    return new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+  })
   const [nota, setNota] = useState('')
   const [qrMostrado, setQrMostrado] = useState<MetodoCobro | null>(null)
 
@@ -63,7 +66,7 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
     }
   }
 
-  const [abonos, setAbonos] = useState<Abono[]>([abonoNuevo()])
+  const [abonos, setAbonos] = useState<Abono[]>(() => [abonoNuevo()])
 
   const cuota = cobranza.cuotas.find((c) => c.id === cuotaId)
 
@@ -72,7 +75,7 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
       abonos.map((a) => ({
         ...a,
         equivalente: equivalenteDe(a.monto, a.moneda, cobranza.moneda, a.tasa || undefined),
-        faltaTasa: a.moneda.toUpperCase() !== cobranza.moneda.toUpperCase() && !a.tasa,
+        faltaTasa: a.moneda !== cobranza.moneda && a.tasa <= 0,
       })),
     [abonos, cobranza.moneda],
   )
@@ -81,7 +84,11 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
   const saldoCuota = cuota?.saldo ?? 0
   const excede = totalEquivalente - saldoCuota > 0.009
   const hayFaltaTasa = calculados.some((a) => a.faltaTasa && a.monto > 0)
+  const monedaInvalida = calculados.some((a) => a.monto > 0 && !/^[A-Z]{3,4}$/.test(a.moneda))
+  const fechaCobro = new Date(fecha + 'T12:00:00')
   const vacio = totalEquivalente <= 0
+  const puedeRegistrar = Boolean(cuota) && Number.isFinite(fechaCobro.getTime()) &&
+    !vacio && !hayFaltaTasa && !monedaInvalida
   const requiereQr = abonos.some((a) => NECESITA_QR.includes(a.medio))
 
   function set(id: string, cambios: Partial<Abono>) {
@@ -91,6 +98,13 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
     const moneda = MONEDA_DE_MEDIO[medio]
     set(id, {
       medio,
+      moneda,
+      tasa: moneda === cobranza.moneda ? 0 : (tasaDe(cobranza.moneda, moneda) ?? 0),
+    })
+  }
+  function cambiarMoneda(id: string, valor: string) {
+    const moneda = valor.replace(/[^a-zA-Z]/g, '').toUpperCase()
+    set(id, {
       moneda,
       tasa: moneda === cobranza.moneda ? 0 : (tasaDe(cobranza.moneda, moneda) ?? 0),
     })
@@ -107,7 +121,8 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
   }
 
   function confirmar() {
-    const iso = new Date(fecha + 'T12:00:00').toISOString()
+    if (!puedeRegistrar) return
+    const iso = fechaCobro.toISOString()
     const lista: Omit<Pago, 'id'>[] = calculados
       .filter((a) => a.monto > 0 && a.equivalente > 0)
       .map((a) => ({
@@ -200,7 +215,7 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
                 className="field__input"
                 value={a.moneda}
                 maxLength={4}
-                onChange={(e) => set(a.id, { moneda: e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase() })}
+                onChange={(e) => cambiarMoneda(a.id, e.target.value)}
               />
             </label>
 
@@ -319,6 +334,8 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
           Finanzas → Tasas.
         </p>
       )}
+      {monedaInvalida && <p className="pago__aviso">Indica la moneda de cada abono con 3 o 4 letras.</p>}
+      {!fecha && <p className="pago__aviso">Indica la fecha del cobro.</p>}
       {excede && (
         <p className="pago__aviso">
           <AlertTriangle size={14} /> El total supera el saldo de la cuota en{' '}
@@ -331,7 +348,7 @@ export function RegistrarPago({ cuenta, tasaDe, metodosCobro, onRegistrar, onCer
         <Button type="button" variant="ghost" onClick={onCerrar}>
           Cancelar
         </Button>
-        <Button type="button" onClick={confirmar} disabled={vacio || hayFaltaTasa}>
+        <Button type="button" onClick={confirmar} disabled={!puedeRegistrar}>
           Registrar cobro
         </Button>
       </div>
