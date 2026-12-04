@@ -271,8 +271,8 @@ export function CobranzaPage() {
                         <span className="cxc-pago__fecha">{fechaCorta(p.fecha)}</span>
                         <span className="cxc-pago__medio">{MEDIO_ETIQUETA[p.medio]}</span>
                         <span className="cxc-pago__monto">
-                          {money(p.monto, p.moneda)}
-                          {p.moneda.toUpperCase() !== detalle.cobranza.moneda.toUpperCase() && (
+                          {money(p.monto, p.moneda || 'moneda sin indicar')}
+                          {p.moneda && p.moneda.toUpperCase() !== detalle.cobranza.moneda && (
                             <em>
                               = {money(p.equivalente, detalle.cobranza.moneda)}
                               {p.tasa ? ` @ ${p.tasa}` : ''}

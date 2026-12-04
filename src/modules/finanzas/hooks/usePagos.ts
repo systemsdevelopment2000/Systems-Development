@@ -73,7 +73,7 @@ export function usePagos() {
     const b = base.toUpperCase()
     const d = destino.toUpperCase()
     const encontradas = Object.values(estado.tasas)
-      .filter((t) => t.base.toUpperCase() === b && t.destino.toUpperCase() === d)
+      .filter((t) => t.base?.toUpperCase() === b && t.destino?.toUpperCase() === d)
       .sort((a, b2) => new Date(b2.fecha).getTime() - new Date(a.fecha).getTime())
     return encontradas[0]?.valor
   }

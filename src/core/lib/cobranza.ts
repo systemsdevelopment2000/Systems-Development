@@ -150,7 +150,8 @@ export function calcularCobranza(p: Presupuesto, pagos: Pago[]): EstadoCobranza 
   const baseMora = plan.baseMora === 'total' && vencido > 0 ? total : vencido
   const mora = r2(baseMora * (plan.moraPorcentaje / 100))
 
-  return { moneda: p.moneda, base, interes, total, cuotas, pagado, saldo, vencido, mora }
+  const moneda = p.moneda?.trim().toUpperCase() || 'USD'
+  return { moneda, base, interes, total, cuotas, pagado, saldo, vencido, mora }
 }
 
 /** Convierte un abono a la moneda del presupuesto con la tasa indicada. */
