@@ -30,7 +30,7 @@ export const MODULOS_MOVIL = [
   {
     grupo: 'Trabajo',
     items: [
-      { to: '/tablero', label: 'Tablero', Icon: KanbanSquare },
+      { to: '/tablero', label: 'CANVA', Icon: KanbanSquare },
       { to: '/proyectos', label: 'Proyectos', Icon: FolderKanban },
       { to: '/reuniones', label: 'Reuniones', Icon: CalendarClock },
       { to: '/reuniones/minuta', label: 'Minuta', Icon: NotebookPen },

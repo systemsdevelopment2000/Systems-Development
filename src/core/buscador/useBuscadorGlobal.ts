@@ -41,7 +41,7 @@ export const ETIQUETA_TIPO: Record<TipoResultado, string> = {
  * para cuentas por cobrar, "rrhh" para selección, "dólar" para tasas.
  */
 const MODULOS: { titulo: string; ruta: string; detalle: string; alias: string }[] = [
-  { titulo: 'Tablero', ruta: '/tablero', detalle: 'Trabajo', alias: 'kanban tareas columnas' },
+  { titulo: 'CANVA', ruta: '/tablero', detalle: 'Trabajo', alias: 'tablero kanban tareas columnas' },
   { titulo: 'Proyectos', ruta: '/proyectos', detalle: 'Trabajo', alias: 'obras trabajos' },
   { titulo: 'Reuniones', ruta: '/reuniones', detalle: 'Trabajo', alias: 'agenda citas' },
   {

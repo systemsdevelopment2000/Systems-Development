@@ -38,7 +38,7 @@ const NAV = [
   {
     grupo: 'Trabajo',
     items: [
-      { to: '/tablero', label: 'Tablero', Icon: KanbanSquare },
+      { to: '/tablero', label: 'CANVA', Icon: KanbanSquare },
       { to: '/proyectos', label: 'Proyectos', Icon: FolderKanban },
       { to: '/reuniones', label: 'Reuniones', Icon: CalendarClock },
       { to: '/pendientes', label: 'Hoja de pendientes', Icon: ClipboardList },

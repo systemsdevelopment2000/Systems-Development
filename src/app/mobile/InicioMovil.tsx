@@ -6,7 +6,7 @@ const ACCIONES = [
   { to: '/proyectos', label: 'Proyectos', Icon: FolderKanban },
   { to: '/clientes', label: 'Clientes', Icon: Building2 },
   { to: '/colaboradores', label: 'Equipo', Icon: UsersRound },
-  { to: '/tablero', label: 'Tablero', Icon: KanbanSquare },
+  { to: '/tablero', label: 'CANVA', Icon: KanbanSquare },
 ]
 
 export function InicioMovil() {

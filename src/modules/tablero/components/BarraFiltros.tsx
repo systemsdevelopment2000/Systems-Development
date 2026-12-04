@@ -65,7 +65,7 @@ export function BarraFiltros({
   return (
     <div className="kb-bar">
       <div className="kb-bar__title">
-        <h1>Tablero</h1>
+        <h1>CANVA</h1>
         <span className="kb-bar__sub">
           {totalVisible} {totalVisible === 1 ? 'tarea' : 'tareas'} · asignaciones del equipo
         </span>

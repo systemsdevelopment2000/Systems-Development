@@ -604,7 +604,7 @@ export function ModalMiCuenta({ abierto, onCerrar }: Props) {
                 </div>
                 <div className="mi-cuenta__permisos-list">
                   {[
-                    'Tablero Kanban',
+                    'CANVA',
                     'Proyectos & Alcance',
                     'Reuniones & Minutas',
                     'Hoja de Pendientes',

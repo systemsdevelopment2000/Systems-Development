@@ -65,7 +65,7 @@ export function ResetPasswordForm({ onCompletado, onIrALogin, autoFocus = true }
           nuevas credenciales.
         </p>
         <Button onClick={onCompletado} style={{ width: '100%' }}>
-          Continuar al Tablero <ArrowRight size={16} />
+          Continuar a CANVA <ArrowRight size={16} />
         </Button>
       </div>
     )

@@ -176,7 +176,7 @@ export function TableroKanban() {
     const t = items.find((x) => x.id === id)
     const ok = await confirmar({
       titulo: `¿Eliminar "${t?.titulo ?? 'esta tarea'}"?`,
-      mensaje: 'La tarea se quitará del tablero y del proyecto.',
+      mensaje: 'La tarea se quitará de CANVA y del proyecto.',
       textoConfirmar: 'Eliminar',
       peligro: true,
     })

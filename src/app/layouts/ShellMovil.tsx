@@ -22,7 +22,7 @@ import { MODULOS_MOVIL } from './navMovil'
 /** Lo que se alcanza con el pulgar: cuatro destinos y el acceso a todo lo demás. */
 const NAV_MOVIL = [
   { to: '/inicio', label: 'Inicio', Icon: Home },
-  { to: '/tablero', label: 'Tablero', Icon: KanbanSquare },
+  { to: '/tablero', label: 'CANVA', Icon: KanbanSquare },
   { to: '/proyectos', label: 'Proyectos', Icon: FolderKanban },
   { to: '/cobranza', label: 'Cobros', Icon: Wallet },
 ]

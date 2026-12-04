@@ -18,7 +18,7 @@ export interface ModuloDef {
 export const CATALOGO_PERMISOS: ModuloDef[] = [
   {
     id: 'tablero',
-    label: 'Tablero',
+    label: 'CANVA',
     acciones: [
       { id: 'ver', label: 'Ver tablero', nivel: 'ver' },
       { id: 'crear', label: 'Crear tareas', nivel: 'editar' },

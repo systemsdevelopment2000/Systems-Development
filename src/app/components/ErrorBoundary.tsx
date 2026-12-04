@@ -68,7 +68,7 @@ export function RouteErrorBoundary() {
             <RefreshCw size={15} /> Recargar pantalla
           </Button>
           <Button onClick={() => navigate('/tablero')}>
-            <Home size={15} /> Ir al Tablero
+            <Home size={15} /> Ir a CANVA
           </Button>
         </div>
       </div>
