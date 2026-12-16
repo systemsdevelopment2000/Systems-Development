@@ -114,6 +114,11 @@ export function mapearA_DB(coleccion: string, entidad: Record<string, unknown>):
     if (!res.participantes) res.participantes = []
     if (!res.adjuntos) res.adjuntos = []
   } else if (coleccion === 'minutas') {
+    if ('usar_branding_s_d' in res) {
+      res.usar_branding_sd = res.usar_branding_s_d
+      delete res.usar_branding_s_d
+    }
+    if (res.usar_branding_sd === undefined) res.usar_branding_sd = false
     if (!res.proyecto_id) res.proyecto_id = null
     if (!res.campos_extra) res.campos_extra = []
     if (!res.asistentes) res.asistentes = []
@@ -316,6 +321,17 @@ export function mapearDe_DB(coleccion: string, fila: Record<string, unknown>): R
     if (res.activa === undefined) res.activa = true
     if (!res.tipo) res.tipo = 'desarrollo'
     if (!res.descripcion) res.descripcion = ''
+  } else if (coleccion === 'minutas') {
+    if (res.usarBrandingSD === undefined) {
+      res.usarBrandingSD = Boolean(res.usarBrandingSd ?? res.usar_branding_sd ?? false)
+    }
+    delete res.usarBrandingSd
+    if (!Array.isArray(res.camposExtra)) res.camposExtra = []
+    if (!Array.isArray(res.asistentes)) res.asistentes = []
+    if (!Array.isArray(res.puntosTratados)) res.puntosTratados = []
+    if (!Array.isArray(res.acuerdos)) res.acuerdos = []
+    if (!Array.isArray(res.seccionesExtra)) res.seccionesExtra = []
+    if (!Array.isArray(res.firmantes)) res.firmantes = []
   }
 
   return res

@@ -65,6 +65,61 @@ function clonarElementoParaImpresion(elemento: HTMLElement): HTMLElement {
   return clon
 }
 
+/**
+ * Empuja hacia la siguiente página los bloques indivisibles que quedarían
+ * partidos por el corte vertical del PDF.
+ */
+function ajustarSaltosDePagina(clon: HTMLElement, altoPagina: number) {
+  const selectores = [
+    '.minf-sec--evitar-corte',
+    '.minf-autoriza-bloque',
+    '.minf-constancia',
+    '.minf-pie',
+    '.minf-tabla tbody tr',
+  ].join(', ')
+
+  const candidatos = Array.from(clon.querySelectorAll<HTMLElement>(selectores))
+  const margenSeguridad = 8
+
+  for (const el of candidatos) {
+    const baseRect = clon.getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    const alto = rect.height
+    if (alto <= 0 || alto >= altoPagina - margenSeguridad * 2) continue
+
+    const top = rect.top - baseRect.top
+    const bottom = top + alto
+    const pagInicio = Math.floor(top / altoPagina)
+    const pagFin = Math.floor((bottom + margenSeguridad) / altoPagina)
+
+    if (pagFin > pagInicio) {
+      const inicioSiguientePag = (pagInicio + 1) * altoPagina
+      const desplazamiento = Math.ceil(inicioSiguientePag - top + 12)
+      if (desplazamiento > 0) {
+        const marginActual = parseFloat(getComputedStyle(el).marginTop) || 0
+        el.style.marginTop = `${marginActual + desplazamiento}px`
+      }
+    }
+  }
+}
+
+function recortarFranjaImagen(
+  img: HTMLImageElement,
+  srcY: number,
+  srcH: number,
+): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = img.width
+  canvas.height = srcH
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, srcY, img.width, srcH, 0, 0, img.width, srcH)
+  }
+  return canvas.toDataURL('image/png')
+}
+
 async function rasterizarElemento(elemento: HTMLElement) {
   const htmlToImage = await import('html-to-image')
   const { toPng } = htmlToImage
@@ -128,8 +183,9 @@ async function rasterizarElemento(elemento: HTMLElement) {
 
     // Medir altura real del contenido en formato escritorio A4
     clon.style.minHeight = '0px'
-    const altoReal = clon.scrollHeight
     const altoPagina = anchoA4 * RELACION_PAGINA
+    ajustarSaltosDePagina(clon, altoPagina)
+    const altoReal = clon.scrollHeight
     const paginas = Math.max(1, Math.ceil(altoReal / altoPagina - 0.02))
     const altoTotal = Math.round(paginas * altoPagina)
     clon.style.minHeight = `${altoTotal}px`
@@ -183,16 +239,19 @@ function estamparEnPdf(
   } else if (altoImg <= altoUtil + TOLERANCIA_PDF) {
     pdf.addImage(dataUrl, 'PNG', MARGEN_PDF, MARGEN_PDF, anchoImg, altoImg)
   } else {
-    // Hoja multipágina: se divide exactamente por área útil A4
-    let posicion = MARGEN_PDF
-    let restante = altoImg
-    pdf.addImage(dataUrl, 'PNG', MARGEN_PDF, posicion, anchoImg, altoImg)
-    restante -= altoUtil
-    while (restante > TOLERANCIA_PDF) {
-      posicion -= altoUtil
-      pdf.addPage()
-      pdf.addImage(dataUrl, 'PNG', MARGEN_PDF, posicion, anchoImg, altoImg)
-      restante -= altoUtil
+    // Hoja multipágina: recorta cada franja exacta para evitar desbordes y duplicados en márgenes
+    const altoPaginaPx = img.width * RELACION_PAGINA
+    let srcY = 0
+    let primera = true
+    while (srcY < img.height - 2) {
+      const srcH = Math.min(Math.round(altoPaginaPx), img.height - srcY)
+      if (srcH <= 2) break
+      if (!primera) pdf.addPage()
+      const franjaUrl = recortarFranjaImagen(img, srcY, srcH)
+      const altoFranjaPt = (srcH / img.width) * anchoImg
+      pdf.addImage(franjaUrl, 'PNG', MARGEN_PDF, MARGEN_PDF, anchoImg, altoFranjaPt)
+      srcY += srcH
+      primera = false
     }
   }
 }
