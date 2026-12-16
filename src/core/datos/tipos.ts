@@ -851,6 +851,84 @@ export interface MetodologiaTrabajo {
   creadoEn: string
 }
 
+export interface MinutaCampoExtra {
+  id: string
+  etiqueta: string
+  valor: string
+}
+
+export interface MinutaAsistente {
+  id: string
+  nombre: string
+  cargo: string
+  asistencia: string
+}
+
+export interface MinutaPuntoTratado {
+  id: string
+  titulo: string
+  descripcion: string
+}
+
+export interface MinutaAcuerdo {
+  id: string
+  punto: string
+  descripcion: string
+  responsable: string
+}
+
+export interface MinutaSeccionExtra {
+  id: string
+  titulo: string
+  tipo: 'texto' | 'lista'
+  contenido: string
+  items: string[]
+}
+
+export interface MinutaFirmante {
+  id: string
+  nombre: string
+  cargo: string
+  rol: 'involucrado' | 'imparte' | 'autoriza'
+  etiquetaRol?: string
+  firmaDataUrl?: string
+}
+
+export interface MinutaReunion {
+  id: ID
+  codigo?: string
+  tipoMinuta?: 'contenido' | 'en_blanco'
+  titulo: string
+  subtitulo: string
+  fecha: string
+  jornada: string
+  areasInvolucradas: string
+  impartidaPor: string
+  objetivo: string
+  camposExtra: MinutaCampoExtra[]
+  asistentes: MinutaAsistente[]
+  tituloDesarrollo: string
+  puntosTratados: MinutaPuntoTratado[]
+  tituloAcuerdos: string
+  acuerdos: MinutaAcuerdo[]
+  seccionesExtra: MinutaSeccionExtra[]
+  constanciaConformidad?: string
+  mostrarConstancia?: boolean
+  incluirAutorizacion?: boolean
+  modoImpresion?: 'original_y_copia' | 'solo_original'
+  firmantes: MinutaFirmante[]
+  usarBrandingSD: boolean
+  mostrarDatosGenerales: boolean
+  mostrarAsistentes: boolean
+  mostrarDesarrollo: boolean
+  mostrarAcuerdos: boolean
+  mostrarFirmas: boolean
+  piePagina: string
+  proyectoId?: ID
+  creadoEn: string
+  actualizadoEn?: string
+}
+
 export interface EstadoDatos {
   /** Membrete editable (cabecera/pie de PDF). */
   empresa: DatosEmpresa
@@ -877,6 +955,7 @@ export interface EstadoDatos {
   evalColaborador: Record<ID, EvaluacionColaborador>
   evalCliente: Record<ID, EvaluacionCliente>
   metodologias: Record<ID, MetodologiaTrabajo>
+  minutas: Record<ID, MinutaReunion>
 }
 
 /** Colecciones del store indexadas por id (todas menos el catálogo ordenado de estados). */

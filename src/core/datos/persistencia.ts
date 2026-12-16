@@ -30,6 +30,7 @@ function conCodigos(e: EstadoDatos): EstadoDatos {
     reuniones: asignarCodigosFaltantes(e.reuniones, PREFIJOS.reuniones),
     herramientas: asignarCodigosFaltantes(e.herramientas, PREFIJOS.herramientas),
     metodologias: asignarCodigosFaltantes(e.metodologias || {}, PREFIJOS.metodologias),
+    minutas: asignarCodigosFaltantes(e.minutas || {}, PREFIJOS.minutas),
   }
 }
 

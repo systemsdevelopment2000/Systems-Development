@@ -65,10 +65,9 @@ function clonarElementoParaImpresion(elemento: HTMLElement): HTMLElement {
   return clon
 }
 
-async function construirDoc(elemento: HTMLElement) {
-  const [htmlToImage, jspdf] = await Promise.all([import('html-to-image'), import('jspdf')])
+async function rasterizarElemento(elemento: HTMLElement) {
+  const htmlToImage = await import('html-to-image')
   const { toPng } = htmlToImage
-  const JsPDF = jspdf.jsPDF
 
   // Determinar ancho A4 óptimo según el tipo de documento (.mb membrete o .doc contrato/propuesta)
   const esMb = elemento.classList.contains('mb') || Boolean(elemento.querySelector('.mb'))
@@ -157,10 +156,21 @@ async function construirDoc(elemento: HTMLElement) {
     img.src = dataUrl
   })
 
-  const pdf = new JsPDF({ unit: 'pt', format: 'a4', compress: true })
+  return { dataUrl, img }
+}
+
+type InstanciaJsPdf = InstanceType<(typeof import('jspdf'))['jsPDF']>
+
+function estamparEnPdf(
+  pdf: InstanciaJsPdf,
+  dataUrl: string,
+  img: HTMLImageElement,
+  nuevaPagina: boolean,
+) {
+  if (nuevaPagina) pdf.addPage()
+
   const anchoPag = pdf.internal.pageSize.getWidth()
   const altoPag = pdf.internal.pageSize.getHeight()
-
   const anchoImg = anchoPag - MARGEN_PDF * 2
   const altoUtil = altoPag - MARGEN_PDF * 2
   const altoImg = (img.height / img.width) * anchoImg
@@ -185,7 +195,25 @@ async function construirDoc(elemento: HTMLElement) {
       restante -= altoUtil
     }
   }
+}
 
+async function construirDoc(elemento: HTMLElement) {
+  const jspdf = await import('jspdf')
+  const JsPDF = jspdf.jsPDF
+  const pdf = new JsPDF({ unit: 'pt', format: 'a4', compress: true })
+  const { dataUrl, img } = await rasterizarElemento(elemento)
+  estamparEnPdf(pdf, dataUrl, img, false)
+  return pdf
+}
+
+async function construirDocMultiple(elementos: HTMLElement[]) {
+  const jspdf = await import('jspdf')
+  const JsPDF = jspdf.jsPDF
+  const pdf = new JsPDF({ unit: 'pt', format: 'a4', compress: true })
+  for (let i = 0; i < elementos.length; i++) {
+    const { dataUrl, img } = await rasterizarElemento(elementos[i])
+    estamparEnPdf(pdf, dataUrl, img, i > 0)
+  }
   return pdf
 }
 
@@ -205,6 +233,21 @@ export async function generarPdf(
   nombreArchivo: string,
 ): Promise<PdfGenerado> {
   const pdf: DocPdf = await construirDoc(elemento)
+  const url = URL.createObjectURL(pdf.output('blob'))
+  return {
+    url,
+    nombre: nombreArchivo,
+    descargar: () => pdf.save(`${nombreArchivo}.pdf`),
+    revocar: () => URL.revokeObjectURL(url),
+  }
+}
+
+/** Genera el PDF a partir de varios elementos, iniciando cada uno en una página nueva. */
+export async function generarPdfMultiple(
+  elementos: HTMLElement[],
+  nombreArchivo: string,
+): Promise<PdfGenerado> {
+  const pdf: DocPdf = await construirDocMultiple(elementos)
   const url = URL.createObjectURL(pdf.output('blob'))
   return {
     url,

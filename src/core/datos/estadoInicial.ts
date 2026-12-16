@@ -87,5 +87,6 @@ export function estadoInicial(): EstadoDatos {
     evalColaborador: {},
     evalCliente: {},
     metodologias: {},
+    minutas: {},
   }
 }

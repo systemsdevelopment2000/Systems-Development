@@ -2,12 +2,14 @@ import '../styles/documento.css'
 import '../styles/pendientes.css'
 import '../styles/minuta.css'
 import { useMemo, useRef, useState } from 'react'
-import { NotebookPen, FileDown, Loader2, Paperclip, Info, CalendarClock } from 'lucide-react'
+import { NotebookPen, FileDown, Loader2, Paperclip, Info, CalendarClock, FileText } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Combobox, ConmutadorHoja, Hoja, MembreteSD, VistaPreviaPdf } from '@/core/ui'
-import { useDatos } from '@/core/datos'
-import { generarPdf, type PdfGenerado } from '@/core/lib/pdf'
+import { useDatos, type MinutaReunion } from '@/core/datos'
+import { generarPdf, generarPdfMultiple, type PdfGenerado } from '@/core/lib/pdf'
 import { GUIONES, PREGUNTAS_POR_TIPO, guionDe } from '../lib/guiones'
+import { MinutaFormalEditor, crearMinutaVacia } from '../components/MinutaFormalEditor'
+import { MinutaFormalHoja } from '../components/MinutaFormalHoja'
 
 /** Renglones en blanco para escribir a mano durante la reunión. */
 function Renglones({ n }: { n: number }) {
@@ -38,6 +40,9 @@ export function MinutaPage() {
     [estado.proyectos],
   )
 
+  const [modo, setModo] = useState<'formal' | 'guion'>('formal')
+  const [minutaFormal, setMinutaFormal] = useState<MinutaReunion>(() => crearMinutaVacia())
+
   const [guionId, setGuionId] = useState(GUIONES[0].id)
   const [proyectoId, setProyectoId] = useState('')
   const [renglones, setRenglones] = useState(2)
@@ -60,6 +65,23 @@ export function MinutaPage() {
   }
 
   async function verPdf() {
+    if (modo === 'formal') {
+      const hojas = Array.from(hojaRef.current?.querySelectorAll<HTMLElement>('.minf-hoja') ?? [])
+      if (hojas.length === 0) return
+      setGenerando(true)
+      try {
+        const nombre = `minuta-${minutaFormal.codigo || 'reunion'}`
+        setPrevia(
+          hojas.length > 1
+            ? await generarPdfMultiple(hojas, nombre)
+            : await generarPdf(hojas[0], nombre),
+        )
+      } finally {
+        setGenerando(false)
+      }
+      return
+    }
+
     const hoja = hojaRef.current?.querySelector<HTMLElement>('.mb')
     if (!hoja) return
     setGenerando(true)
@@ -83,9 +105,11 @@ export function MinutaPage() {
             <NotebookPen size={19} /> Minuta de reunión
           </h1>
           <p className="page__subtitle">
-            {soloApuntes
-              ? 'Hoja en blanco con el membrete de SD: renglones para anotar, acuerdos, compromisos y firmas.'
-              : `El guion que llevas a la reunión y la hoja donde anotas, en el mismo papel. ${totalPreguntas} preguntas en este formato.`}
+            {modo === 'formal'
+              ? 'Crea minutas moldeables con constancia de información, acuerdos, firma de involucrados y autorización de Jefatura.'
+              : soloApuntes
+                ? 'Hoja en blanco con el membrete de SD: renglones para anotar, acuerdos, compromisos y firmas.'
+                : `El guion que llevas a la reunión y la hoja donde anotas, en el mismo papel. ${totalPreguntas} preguntas en este formato.`}
           </p>
         </div>
         <div className="page__acciones">
@@ -100,10 +124,48 @@ export function MinutaPage() {
           </div>
           <ConmutadorHoja visible={verHoja} onCambio={setVerHoja} />
           <Button type="button" onClick={verPdf} disabled={generando}>
-          {generando ? <Loader2 size={15} className="spin" /> : <FileDown size={15} />} Ver PDF
+            {generando ? <Loader2 size={15} className="spin" /> : <FileDown size={15} />} Ver PDF
           </Button>
         </div>
       </header>
+
+      <div className="minf-modos" role="tablist" aria-label="Formato de minuta">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === 'formal'}
+          className={'min-chip' + (modo === 'formal' ? ' is-on' : '')}
+          onClick={() => setModo('formal')}
+        >
+          <FileText size={13} /> Minuta formal (moldeable)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === 'guion'}
+          className={'min-chip' + (modo === 'guion' ? ' is-on' : '')}
+          onClick={() => setModo('guion')}
+        >
+          <NotebookPen size={13} /> Guion de reunión (en blanco)
+        </button>
+      </div>
+
+      {modo === 'formal' ? (
+        <>
+          <MinutaFormalEditor minuta={minutaFormal} onChange={setMinutaFormal} />
+          <Hoja visible={verHoja} innerRef={hojaRef}>
+            {minutaFormal.modoImpresion === 'solo_original' ? (
+              <MinutaFormalHoja minuta={minutaFormal} />
+            ) : (
+              <div className="minf-ejemplares">
+                <MinutaFormalHoja minuta={minutaFormal} ejemplar="ORIGINAL" />
+                <MinutaFormalHoja minuta={minutaFormal} ejemplar="COPIA" />
+              </div>
+            )}
+          </Hoja>
+        </>
+      ) : (
+        <>
 
       <div className="pend-conf">
         <div className="field">
@@ -361,6 +423,8 @@ export function MinutaPage() {
           </div>
         </MembreteSD>
       </Hoja>
+        </>
+      )}
 
       {previa && (
         <VistaPreviaPdf

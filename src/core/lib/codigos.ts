@@ -14,6 +14,7 @@ export const PREFIJOS = {
   pagos: 'PAG',
   candidatos: 'CAN',
   metodologias: 'MET',
+  minutas: 'MIN',
   propuesta: 'PRO',
   contrato: 'CTR',
 } as const

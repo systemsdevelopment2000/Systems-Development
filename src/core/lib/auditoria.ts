@@ -18,6 +18,7 @@ export const ETIQUETA_COLECCION: Partial<Record<ColeccionRecord | 'empresa' | 'e
   reuniones: 'Reunión',
   herramientas: 'Herramienta',
   metodologias: 'Metodología de Trabajo',
+  minutas: 'Minuta de reunión',
   presupuestos: 'Presupuesto',
   pagos: 'Cobro',
   tags: 'Etiqueta',

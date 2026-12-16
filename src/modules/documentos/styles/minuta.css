@@ -192,3 +192,543 @@
 .movil .min-guia {
   padding-left: 26px;
 }
+
+/* =========================================================
+   Minuta Formal (moldeable, con o sin branding SD)
+   ========================================================= */
+
+.minf-modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.minf-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.minf-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.minf-barra__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.minf-molde {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--tinte);
+}
+
+.minf-molde__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.minf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.minf-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.minf-card__tit {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.minf-card__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.minf-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .minf-grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.minf-textarea {
+  resize: vertical;
+  min-height: 54px;
+  font-family: inherit;
+}
+
+.minf-lista-ed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.minf-fila-din {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.minf-bloque-ed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.minf-bloque-ed--autoriza {
+  border-left: 3px solid var(--brand);
+}
+
+.minf-idx {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-faint);
+  min-width: 18px;
+}
+
+.minf-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.minf-btn-icon:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.minf-add-sec {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* ---------- Pad de firma en pantalla ---------- */
+
+.minf-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.minf-pad__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.minf-pad__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.minf-pad__area {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: 116px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.minf-pad__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.minf-pad__guia {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 24px;
+  border-bottom: 1px solid #d1d5db;
+  pointer-events: none;
+}
+
+.minf-pad__hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  text-align: center;
+  font-size: 10.5px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* ---------- Hoja imprimible de Minuta Formal ---------- */
+
+.minf-hoja {
+  color: #111827;
+  background: #ffffff;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+}
+
+.minf-hoja--neutra {
+  padding: 34px 40px 28px;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.minf-cab {
+  margin-bottom: 16px;
+}
+
+.minf-cab__tit {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+.minf-cab__sub {
+  margin: 3px 0 10px;
+  font-size: 11.5px;
+  color: #4b5563;
+}
+
+.minf-cab__regla {
+  height: 2px;
+  background: #111827;
+}
+
+.minf-sec {
+  margin-top: 16px;
+}
+
+.minf-sec--evitar-corte {
+  break-inside: avoid;
+}
+
+.minf-sec__tit {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #111827;
+}
+
+.minf-tabla-datos,
+.minf-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.minf-tabla-datos th,
+.minf-tabla-datos td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 9px;
+  vertical-align: top;
+  text-align: left;
+}
+
+.minf-tabla-datos th {
+  width: 17%;
+  font-weight: 700;
+  color: #111827;
+  background: #f9fafb;
+}
+
+.minf-tabla th {
+  padding: 7px 9px;
+  text-align: left;
+  font-weight: 700;
+  color: #ffffff;
+  background: #111827;
+  border: 1px solid #111827;
+}
+
+.minf-tabla td {
+  padding: 6px 9px;
+  border: 1px solid #e5e7eb;
+  vertical-align: top;
+  color: #1f2937;
+}
+
+.minf-col-asist {
+  width: 16%;
+}
+
+.minf-col-punto {
+  width: 24%;
+}
+
+.minf-col-resp {
+  width: 24%;
+}
+
+.minf-lista {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #1f2937;
+}
+
+.minf-texto-libre {
+  margin: 0;
+  font-size: 10.5px;
+  white-space: pre-wrap;
+  color: #1f2937;
+}
+
+.minf-vacio {
+  margin: 0;
+  font-size: 10.5px;
+  font-style: italic;
+  color: #6b7280;
+}
+
+.minf-firmas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 22px;
+  margin-top: 8px;
+}
+
+.minf-firmas-grid--autoriza {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+}
+
+.minf-firma {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.minf-firma__espacio {
+  height: 54px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.minf-firma__img {
+  max-height: 52px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.minf-firma__linea {
+  width: 100%;
+  border-top: 1px solid #111827;
+  margin-bottom: 5px;
+}
+
+.minf-firma__nombre {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.minf-firma__cargo {
+  margin: 1px 0 0;
+  font-size: 9.5px;
+  color: #4b5563;
+}
+
+.minf-firma__rol {
+  margin: 2px 0 0;
+  font-size: 8.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.minf-autoriza-bloque {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed #d1d5db;
+}
+
+.minf-autoriza-bloque__tit {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #374151;
+}
+
+.minf-firma__rol--autoriza {
+  color: #111827;
+}
+
+.minf-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 9px;
+  color: #6b7280;
+}
+
+.minf-caso-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.minf-linea-sub {
+  height: 18px;
+  margin: 4px 0 8px;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.minf-celda-blanco {
+  height: 24px;
+}
+
+.minf-celda-alta {
+  height: 44px;
+}
+
+.minf-renglones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.minf-renglon-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.minf-renglon-punto {
+  font-size: 13px;
+  line-height: 18px;
+  color: #111827;
+}
+
+.minf-renglon-lineas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.minf-linea-blanco {
+  display: block;
+  height: 20px;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.minf-constancia {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-left: 3px solid #111827;
+  background: #f9fafb;
+}
+
+.minf-constancia__texto {
+  margin: 0;
+  font-size: 10.5px;
+  color: #111827;
+  line-height: 1.45;
+}
+
+.minf-firma--imparte .minf-firma__rol {
+  color: #111827;
+}
+
+.minf-ejemplares {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.minf-cab__fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.minf-ejemplar {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1.5px solid #111827;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #111827;
+}

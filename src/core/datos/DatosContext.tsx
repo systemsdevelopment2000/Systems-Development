@@ -35,6 +35,7 @@ const PREFIJO_COLECCION: Partial<Record<ColeccionRecord, string>> = {
   pagos: PREFIJOS.pagos,
   candidatos: PREFIJOS.candidatos,
   metodologias: PREFIJOS.metodologias,
+  minutas: PREFIJOS.minutas,
 }
 
 /**

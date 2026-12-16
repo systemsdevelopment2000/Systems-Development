@@ -25,6 +25,7 @@ export const MAPA_COLECCION_A_TABLA: Record<string, string> = {
   metodologias: 'metodologias',
   hechos: 'hechos',
   auditoria: 'auditoria',
+  minutas: 'minutas',
 }
 
 export const TABLAS_SYNC: ColeccionRecord[] = [
@@ -47,6 +48,7 @@ export const TABLAS_SYNC: ColeccionRecord[] = [
   'metodologias',
   'hechos',
   'auditoria',
+  'minutas',
 ]
 
 /** Convierte camelCase a snake_case */
@@ -111,6 +113,14 @@ export function mapearA_DB(coleccion: string, entidad: Record<string, unknown>):
     if (!res.proyecto_id) res.proyecto_id = null
     if (!res.participantes) res.participantes = []
     if (!res.adjuntos) res.adjuntos = []
+  } else if (coleccion === 'minutas') {
+    if (!res.proyecto_id) res.proyecto_id = null
+    if (!res.campos_extra) res.campos_extra = []
+    if (!res.asistentes) res.asistentes = []
+    if (!res.puntos_tratados) res.puntos_tratados = []
+    if (!res.acuerdos) res.acuerdos = []
+    if (!res.secciones_extra) res.secciones_extra = []
+    if (!res.firmantes) res.firmantes = []
   } else if (coleccion === 'clientes') {
     if (!res.tipo_documento) res.tipo_documento = 'rif'
     if (!res.documento) res.documento = ''
