@@ -9,7 +9,7 @@ import type {
 } from './tipos'
 import { cargar, guardar } from './persistencia'
 import { nuevoId } from './estadoInicial'
-import { PREFIJOS, siguienteCodigo } from '@/core/lib/codigos'
+import { COLECCIONES_CODIGO_SERVIDOR, PREFIJOS, siguienteCodigo } from '@/core/lib/codigos'
 import { ETIQUETA_COLECCION, compararEntidad, nombreEntidad, recortar } from '@/core/lib/auditoria'
 import {
   TABLAS_SYNC,
@@ -303,7 +303,7 @@ export function DatosProvider({
     upsert: (coleccion, entidad) => {
       aplicarCambio({
         tipo: 'upsert', coleccion, entidad: entidad as { id: string }, actor,
-        codigoEnServidor: sincronizar && coleccion === 'proyectos',
+        codigoEnServidor: sincronizar && COLECCIONES_CODIGO_SERVIDOR.has(coleccion),
       })
       if (sincronizar && actor !== 'supabase-realtime' && actor !== 'supabase-inicial') {
         void guardarEnSupabase(coleccion, entidad as { id: string })

@@ -41,7 +41,10 @@ export function MinutaPage() {
   )
 
   const [modo, setModo] = useState<'formal' | 'guion'>('formal')
-  const [minutaFormal, setMinutaFormal] = useState<MinutaReunion>(() => crearMinutaVacia())
+  const [borradorMinuta, setMinutaFormal] = useState<MinutaReunion>(() => crearMinutaVacia())
+
+  const codigoMinuta = estado.minutas[borradorMinuta.id]?.codigo
+  const minutaFormal = codigoMinuta ? { ...borradorMinuta, codigo: codigoMinuta } : borradorMinuta
 
   const [guionId, setGuionId] = useState(GUIONES[0].id)
   const [proyectoId, setProyectoId] = useState('')
