@@ -38,6 +38,7 @@ type CambioRegistro =
 
 type Accion =
   | CambioRegistro
+  | { tipo: 'confirmarCodigo'; coleccion: ColeccionRecord; id: string; codigo: string }
   | {
       tipo: 'sincronizarColeccion'
       coleccion: ColeccionRecord
@@ -70,6 +71,12 @@ function asentar(
 
 function reducer(estado: EstadoDatos, accion: Accion): EstadoDatos {
   switch (accion.tipo) {
+    case 'confirmarCodigo': {
+      const col = estado[accion.coleccion] as Record<string, { id: string; codigo?: string }>
+      const entidad = col[accion.id]
+      if (!entidad || entidad.codigo === accion.codigo) return estado
+      return { ...estado, [accion.coleccion]: { ...col, [accion.id]: { ...entidad, codigo: accion.codigo } } }
+    }
     case 'upsert': {
       const col = estado[accion.coleccion] as Record<string, { id: string; codigo?: string }>
       const anterior = col[accion.entidad.id]
@@ -306,7 +313,10 @@ export function DatosProvider({
         codigoEnServidor: sincronizar && COLECCIONES_CODIGO_SERVIDOR.has(coleccion),
       })
       if (sincronizar && actor !== 'supabase-realtime' && actor !== 'supabase-inicial') {
-        void guardarEnSupabase(coleccion, entidad as { id: string })
+        const registro = entidad as { id: string }
+        void guardarEnSupabase(coleccion, registro).then((codigo) => {
+          if (codigo) dispatch({ tipo: 'confirmarCodigo', coleccion, id: registro.id, codigo })
+        })
       }
     },
     eliminar: (coleccion, id) => {

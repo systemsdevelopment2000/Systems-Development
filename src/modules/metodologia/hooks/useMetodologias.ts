@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useDatos, nuevoId } from '@/core/datos'
 import type { MetodologiaTrabajo } from '@/core/datos/tipos'
-import { PREFIJOS, siguienteCodigo } from '@/core/lib/codigos'
 import {
   PLANTILLAS_PREDEFINIDAS,
   crearMetodologiaDesdePlantilla,
@@ -20,17 +19,12 @@ export function useMetodologias() {
     })
   }, [estado.metodologias])
 
-  function generarCodigo() {
-    const usados = Object.values(estado.metodologias || {}).map((m) => m.codigo)
-    return siguienteCodigo(PREFIJOS.metodologias, usados)
-  }
-
   function crear(datos: Omit<MetodologiaTrabajo, 'id' | 'codigo' | 'creadoEn'>) {
     const id = nuevoId()
     const nueva: MetodologiaTrabajo = {
       ...datos,
       id,
-      codigo: generarCodigo(),
+      codigo: '',
       creadoEn: new Date().toISOString(),
     }
     upsert('metodologias', nueva)
@@ -42,7 +36,7 @@ export function useMetodologias() {
     upsert('metodologias', {
       ...actual,
       ...metodologia,
-      codigo: metodologia.codigo || actual?.codigo || generarCodigo(),
+      codigo: metodologia.codigo || actual?.codigo || '',
       creadoEn: metodologia.creadoEn || actual?.creadoEn || new Date().toISOString(),
     })
   }
@@ -58,7 +52,7 @@ export function useMetodologias() {
     const copia: MetodologiaTrabajo = {
       ...original,
       id: idNuevo,
-      codigo: generarCodigo(),
+      codigo: '',
       titulo: `${original.titulo} (Copia)`,
       fases: original.fases.map((f) => ({ ...f, id: nuevoId() })),
       imagenes: original.imagenes.map((img) => ({ ...img, id: nuevoId() })),
@@ -77,7 +71,7 @@ export function useMetodologias() {
   }
 
   function cargarDesdePlantilla(plantilla: PlantillaMetodologiaDef) {
-    const nueva = crearMetodologiaDesdePlantilla(plantilla, generarCodigo())
+    const nueva = crearMetodologiaDesdePlantilla(plantilla, '')
     upsert('metodologias', nueva)
     return nueva.id
   }

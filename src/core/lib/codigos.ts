@@ -22,9 +22,9 @@ export const PREFIJOS = {
 export type ClaveCodigo = keyof typeof PREFIJOS
 
 /** Colecciones cuyo correlativo lo asigna Supabase al confirmar el guardado. */
-export const COLECCIONES_CODIGO_SERVIDOR: ReadonlySet<string> = new Set([
-  'proyectos', 'clientes', 'actividades', 'minutas',
-])
+export const COLECCIONES_CODIGO_SERVIDOR: ReadonlySet<string> = new Set(
+  Object.keys(PREFIJOS).filter((clave) => clave !== 'propuesta' && clave !== 'contrato'),
+)
 
 /** Siguiente código libre para un prefijo, mirando los ya usados en el año. */
 export function siguienteCodigo(prefijo: string, usados: Iterable<string | undefined>): string {

@@ -361,16 +361,18 @@ export async function cargarColeccionDesdeSupabase(
 export async function guardarEnSupabase(
   coleccion: ColeccionRecord,
   entidad: { id: string },
-): Promise<void> {
+): Promise<string | undefined> {
   const tabla = TABLA_POR_COLECCION[coleccion]
 
   try {
     const fila = mapearA_DB(coleccion, entidad as Record<string, unknown>)
+    const gestionado = COLECCIONES_CODIGO_SERVIDOR.has(coleccion)
+    const upsert = clienteDb.from(tabla).upsert(fila)
     const respuesta = coleccion === 'herramientas'
       ? await clienteDb.rpc('guardar_herramienta_segura', { datos: fila })
-      : await clienteDb.from(tabla).upsert(fila)
-    const { error } = respuesta.error?.code === 'PGRST202' && coleccion === 'herramientas'
-      ? await clienteDb.from(tabla).upsert(fila)
+      : await (gestionado ? upsert.select('codigo').single() : upsert)
+    const { data, error } = respuesta.error?.code === 'PGRST202' && coleccion === 'herramientas'
+      ? await upsert
       : respuesta
     if (error) {
       console.error(`[SupabaseSync] Error al sincronizar ${tabla} (${entidad.id}):`, error.code)
@@ -383,7 +385,15 @@ export async function guardarEnSupabase(
         'No se pudo guardar en Supabase',
         `${detalle} El cambio solo está guardado en este navegador.`,
       )
+      return
     }
+
+    if (coleccion === 'herramientas') {
+      // La bóveda escribe por RPC. Solo se consulta el código de la fila pública.
+      const confirmacion = await clienteDb.from(tabla).select('codigo').eq('id', entidad.id).maybeSingle()
+      return typeof confirmacion.data?.codigo === 'string' ? confirmacion.data.codigo : undefined
+    }
+    return typeof data?.codigo === 'string' ? data.codigo : undefined
   } catch (err) {
     console.error(`[SupabaseSync] Excepción al guardar ${tabla}:`, err)
     notificarError(
