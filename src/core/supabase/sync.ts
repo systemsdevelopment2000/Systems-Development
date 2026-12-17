@@ -51,7 +51,7 @@ export function mapearA_DB(coleccion: string, entidad: Record<string, unknown>):
     if (valor === undefined) continue
 
     const claveSnake = aSnakeCase(clave)
-    res[claveSnake] = valor
+    res[coleccion === 'metodologias' ? claveSnake.replace(/_s_d$/, '_sd') : claveSnake] = valor
   }
 
   // Ajustes y tolerancias por colección para cumplir con el esquema SQL
@@ -213,7 +213,7 @@ export function mapearDe_DB(coleccion: string, fila: Record<string, unknown>): R
 
   for (const [clave, valor] of Object.entries(fila)) {
     const claveCamel = aCamelCase(clave)
-    res[claveCamel] = valor
+    res[coleccion === 'metodologias' ? claveCamel.replace(/Sd$/, 'SD') : claveCamel] = valor
   }
 
   // Garantizar valores por defecto coherentes para evitar inconsistencias en el frontend
@@ -281,24 +281,12 @@ export function mapearDe_DB(coleccion: string, fila: Record<string, unknown>): R
     if (!Array.isArray(res.imagenes)) res.imagenes = []
     if (!Array.isArray(res.principios)) res.principios = []
     if (!Array.isArray(res.firmas)) res.firmas = []
-    if (res.mostrarLogoSD === undefined) {
-      res.mostrarLogoSD = res.mostrar_logo_sd !== undefined ? Boolean(res.mostrar_logo_sd) : true
-    }
-    if (res.mostrarDatosSD === undefined) {
-      res.mostrarDatosSD = res.mostrar_datos_sd !== undefined ? Boolean(res.mostrar_datos_sd) : true
-    }
-    if (res.mostrarFirmaSD === undefined) {
-      res.mostrarFirmaSD = res.mostrar_firma_sd !== undefined ? Boolean(res.mostrar_firma_sd) : true
-    }
-    if (res.mostrarFirmas === undefined) {
-      res.mostrarFirmas = res.mostrar_firmas !== undefined ? Boolean(res.mostrar_firmas) : true
-    }
-    if (res.tamanoLogoCliente === undefined) {
-      res.tamanoLogoCliente = (res.tamano_logo_cliente as string) || 'grande'
-    }
-    if (!res.datosContactoSD && res.datos_contacto_sd && typeof res.datos_contacto_sd === 'object') {
-      res.datosContactoSD = res.datos_contacto_sd
-    }
+    res.mostrarLogoSD ??= true
+    res.mostrarDatosSD ??= true
+    res.mostrarFirmaSD ??= true
+    res.mostrarFirmas ??= true
+    res.tamanoLogoCliente ??= 'grande'
+    res.datosContactoSD ??= {}
     if (res.activa === undefined) res.activa = true
     if (!res.tipo) res.tipo = 'desarrollo'
     if (!res.descripcion) res.descripcion = ''
