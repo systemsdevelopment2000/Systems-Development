@@ -24,19 +24,7 @@ import {
 } from '@/core/supabase/sync'
 
 /** Colecciones que llevan código correlativo y su prefijo. */
-const PREFIJO_COLECCION: Partial<Record<ColeccionRecord, string>> = {
-  clientes: PREFIJOS.clientes,
-  colaboradores: PREFIJOS.colaboradores,
-  proyectos: PREFIJOS.proyectos,
-  actividades: PREFIJOS.actividades,
-  reuniones: PREFIJOS.reuniones,
-  herramientas: PREFIJOS.herramientas,
-  presupuestos: PREFIJOS.presupuestos,
-  pagos: PREFIJOS.pagos,
-  candidatos: PREFIJOS.candidatos,
-  metodologias: PREFIJOS.metodologias,
-  minutas: PREFIJOS.minutas,
-}
+const PREFIJO_COLECCION: Partial<Record<ColeccionRecord, string>> = PREFIJOS
 
 /**
  * Colecciones que NO se auditan: son ruido de alta frecuencia y llenarían el

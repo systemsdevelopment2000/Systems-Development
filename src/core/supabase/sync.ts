@@ -5,7 +5,7 @@ import { notificarError, notificarInfo } from '@/core/notificaciones'
 /**
  * Mapeo de nombre de colección del store local a nombre real de la tabla en Supabase.
  */
-export const MAPA_COLECCION_A_TABLA: Record<string, string> = {
+const TABLA_POR_COLECCION = {
   proyectos: 'proyectos',
   clientes: 'clientes',
   actividades: 'actividades',
@@ -26,30 +26,9 @@ export const MAPA_COLECCION_A_TABLA: Record<string, string> = {
   hechos: 'hechos',
   auditoria: 'auditoria',
   minutas: 'minutas',
-}
+} satisfies Record<ColeccionRecord, string>
 
-export const TABLAS_SYNC: ColeccionRecord[] = [
-  'proyectos',
-  'clientes',
-  'actividades',
-  'presupuestos',
-  'asignaciones',
-  'colaboradores',
-  'reuniones',
-  'mensajes',
-  'pagos',
-  'tasas',
-  'tags',
-  'herramientas',
-  'candidatos',
-  'plantillasEntrevista',
-  'evalColaborador',
-  'evalCliente',
-  'metodologias',
-  'hechos',
-  'auditoria',
-  'minutas',
-]
+export const TABLAS_SYNC: readonly ColeccionRecord[] = Object.keys(TABLA_POR_COLECCION) as ColeccionRecord[]
 
 /** Convierte camelCase a snake_case */
 export function aSnakeCase(str: string): string {
@@ -346,7 +325,7 @@ const clienteDb = supabase as any
 export async function cargarColeccionDesdeSupabase(
   coleccion: ColeccionRecord,
 ): Promise<Record<string, unknown> | null> {
-  const tabla = MAPA_COLECCION_A_TABLA[coleccion] ?? coleccion
+  const tabla = TABLA_POR_COLECCION[coleccion]
   try {
     const mapa: Record<string, unknown> = {}
     const limite = 500
@@ -381,8 +360,7 @@ export async function guardarEnSupabase(
   coleccion: ColeccionRecord,
   entidad: { id: string },
 ): Promise<void> {
-  const tabla = MAPA_COLECCION_A_TABLA[coleccion]
-  if (!tabla) return
+  const tabla = TABLA_POR_COLECCION[coleccion]
 
   try {
     const fila = mapearA_DB(coleccion, entidad as Record<string, unknown>)
@@ -420,8 +398,7 @@ export async function eliminarDeSupabase(
   coleccion: ColeccionRecord,
   id: string,
 ): Promise<void> {
-  const tabla = MAPA_COLECCION_A_TABLA[coleccion]
-  if (!tabla) return
+  const tabla = TABLA_POR_COLECCION[coleccion]
 
   try {
     const { error, count } = await clienteDb.from(tabla).delete({ count: 'exact' }).eq('id', id)
@@ -451,8 +428,7 @@ export function suscribirRealtime(
   for (const coleccion of TABLAS_SYNC) {
     // Realtime solo emite la fila pública de la herramienta, sin accesos.
     if (coleccion === 'herramientas') continue
-    const tabla = MAPA_COLECCION_A_TABLA[coleccion]
-    if (!tabla) continue
+    const tabla = TABLA_POR_COLECCION[coleccion]
 
     channel.on(
       'postgres_changes',
