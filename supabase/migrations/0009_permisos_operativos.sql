@@ -1,5 +1,7 @@
--- Sustituye las pol?ticas de las tablas operativas sin modificar los datos.
-create function public.puede_editar_datos()
+-- Sustituye las políticas de las tablas operativas sin modificar los datos.
+begin;
+
+create or replace function public.puede_editar_datos()
 returns boolean
 language sql stable security definer
 set search_path = ''
@@ -13,7 +15,7 @@ $$;
 revoke execute on function public.puede_editar_datos() from public;
 grant execute on function public.puede_editar_datos() to authenticated;
 
-create function public.proteger_rol_usuario()
+create or replace function public.proteger_rol_usuario()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -28,6 +30,7 @@ begin
 end;
 $$;
 
+drop trigger if exists proteger_rol_usuario on public.usuarios;
 create trigger proteger_rol_usuario
 before update of rol on public.usuarios
 for each row execute function public.proteger_rol_usuario();
@@ -73,3 +76,5 @@ begin
   end loop;
 end;
 $$;
+
+commit;

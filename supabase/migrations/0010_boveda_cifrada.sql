@@ -1,4 +1,6 @@
 -- Conserva la forma de los accesos para que el cliente pueda leer datos anteriores.
+begin;
+
 create schema if not exists vault;
 create extension if not exists supabase_vault with schema vault;
 create schema if not exists sd_privado;
@@ -9,12 +11,12 @@ alter table public.herramientas
   add column if not exists dia_pago_mes integer,
   add column if not exists accesos jsonb default '[]'::jsonb;
 
-create table sd_privado.accesos_herramienta (
+create table if not exists sd_privado.accesos_herramienta (
   herramienta_id text primary key references public.herramientas(id) on delete cascade,
   secreto_id uuid not null unique
 );
 
-create function sd_privado.guardar_accesos(herramienta text, contenido jsonb)
+create or replace function sd_privado.guardar_accesos(herramienta text, contenido jsonb)
 returns void language plpgsql set search_path = '' as $$
 declare secreto uuid;
 begin
@@ -29,7 +31,7 @@ begin
 end;
 $$;
 
-create function sd_privado.eliminar_accesos()
+create or replace function sd_privado.eliminar_accesos()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   delete from vault.secrets where id = old.secreto_id;
@@ -37,11 +39,12 @@ begin
 end;
 $$;
 
+drop trigger if exists eliminar_accesos_herramienta on sd_privado.accesos_herramienta;
 create trigger eliminar_accesos_herramienta
 after delete on sd_privado.accesos_herramienta
 for each row execute function sd_privado.eliminar_accesos();
 
-create function public.leer_herramientas_seguras(desde integer, cantidad integer)
+create or replace function public.leer_herramientas_seguras(desde integer, cantidad integer)
 returns setof jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
   if not public.es_admin() then return; end if;
@@ -55,7 +58,7 @@ begin
 end;
 $$;
 
-create function public.guardar_herramienta_segura(datos jsonb)
+create or replace function public.guardar_herramienta_segura(datos jsonb)
 returns void language plpgsql security definer set search_path = '' as $$
 declare h public.herramientas;
 begin
@@ -107,11 +110,23 @@ update public.herramientas set correo = null, contrasena = null, accesos = '[]':
 where correo is not null or contrasena is not null
    or coalesce(accesos, '[]'::jsonb) <> '[]'::jsonb or notas like '%<!--SD_VAULT:%';
 
-alter table public.herramientas add constraint herramientas_accesos_en_vault check (
-  correo is null and contrasena is null and coalesce(accesos, '[]'::jsonb) = '[]'::jsonb
-  and strpos(coalesce(notas, ''), '<!--SD_VAULT:') = 0
-);
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.herramientas'::regclass
+      and conname = 'herramientas_accesos_en_vault'
+  ) then
+    alter table public.herramientas add constraint herramientas_accesos_en_vault check (
+      correo is null and contrasena is null and coalesce(accesos, '[]'::jsonb) = '[]'::jsonb
+      and strpos(coalesce(notas, ''), '<!--SD_VAULT:') = 0
+    );
+  end if;
+end;
+$$;
 
 -- Las escrituras del cliente pasan por la funcion que actualiza ambos registros.
-drop policy sd_insert on public.herramientas;
-drop policy sd_update on public.herramientas;
+drop policy if exists sd_insert on public.herramientas;
+drop policy if exists sd_update on public.herramientas;
+
+commit;

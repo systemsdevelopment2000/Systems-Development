@@ -393,10 +393,15 @@ export async function guardarEnSupabase(
       ? await clienteDb.from(tabla).upsert(fila)
       : respuesta
     if (error) {
-      console.error(`[SupabaseSync] Error al sincronizar ${tabla} (${entidad.id}):`, error?.code)
+      console.error(`[SupabaseSync] Error al sincronizar ${tabla} (${entidad.id}):`, error.code)
+      const detalle = error.code === '23505'
+        ? 'Ya existe un registro con el mismo código o identificador único.'
+        : error.code === '42501' || error.message?.includes('row-level security')
+          ? 'Tu usuario no tiene permisos para guardar; se requiere el rol admin u operador.'
+          : 'El servidor no confirmó la operación.'
       notificarError(
-        'Cambio pendiente en Supabase',
-        'El cambio se aplicó localmente. El servidor no confirmó la operación.',
+        'No se pudo guardar en Supabase',
+        `${detalle} El cambio solo está guardado en este navegador.`,
       )
     }
   } catch (err) {

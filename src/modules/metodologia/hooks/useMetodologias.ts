@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useDatos, nuevoId } from '@/core/datos'
 import type { MetodologiaTrabajo } from '@/core/datos/tipos'
+import { PREFIJOS, siguienteCodigo } from '@/core/lib/codigos'
 import {
   PLANTILLAS_PREDEFINIDAS,
   crearMetodologiaDesdePlantilla,
@@ -19,12 +20,17 @@ export function useMetodologias() {
     })
   }, [estado.metodologias])
 
+  function generarCodigo() {
+    const usados = Object.values(estado.metodologias || {}).map((m) => m.codigo)
+    return siguienteCodigo(PREFIJOS.metodologias, usados)
+  }
+
   function crear(datos: Omit<MetodologiaTrabajo, 'id' | 'codigo' | 'creadoEn'>) {
     const id = nuevoId()
     const nueva: MetodologiaTrabajo = {
       ...datos,
       id,
-      codigo: '',
+      codigo: generarCodigo(),
       creadoEn: new Date().toISOString(),
     }
     upsert('metodologias', nueva)
@@ -32,7 +38,13 @@ export function useMetodologias() {
   }
 
   function actualizar(metodologia: MetodologiaTrabajo) {
-    upsert('metodologias', metodologia)
+    const actual = estado.metodologias?.[metodologia.id]
+    upsert('metodologias', {
+      ...actual,
+      ...metodologia,
+      codigo: metodologia.codigo || actual?.codigo || generarCodigo(),
+      creadoEn: metodologia.creadoEn || actual?.creadoEn || new Date().toISOString(),
+    })
   }
 
   function borrar(id: string) {
@@ -46,7 +58,7 @@ export function useMetodologias() {
     const copia: MetodologiaTrabajo = {
       ...original,
       id: idNuevo,
-      codigo: '',
+      codigo: generarCodigo(),
       titulo: `${original.titulo} (Copia)`,
       fases: original.fases.map((f) => ({ ...f, id: nuevoId() })),
       imagenes: original.imagenes.map((img) => ({ ...img, id: nuevoId() })),
@@ -65,7 +77,7 @@ export function useMetodologias() {
   }
 
   function cargarDesdePlantilla(plantilla: PlantillaMetodologiaDef) {
-    const nueva = crearMetodologiaDesdePlantilla(plantilla)
+    const nueva = crearMetodologiaDesdePlantilla(plantilla, generarCodigo())
     upsert('metodologias', nueva)
     return nueva.id
   }
