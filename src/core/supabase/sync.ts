@@ -67,6 +67,8 @@ export function mapearA_DB(coleccion: string, entidad: Record<string, unknown>):
     if (!res.responsables) res.responsables = []
     if (!res.etiquetas) res.etiquetas = []
   } else if (coleccion === 'proyectos') {
+    // El código de proyecto lo asigna y conserva Supabase.
+    delete res.codigo
     if (!res.cliente_id) res.cliente_id = null
     if (!res.responsable_principal_id) res.responsable_principal_id = null
     if (!res.modulos) res.modulos = []

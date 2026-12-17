@@ -33,7 +33,7 @@ const PREFIJO_COLECCION: Partial<Record<ColeccionRecord, string>> = PREFIJOS
 const SIN_AUDITAR = new Set<string>(['mensajes'])
 
 type CambioRegistro =
-  | { tipo: 'upsert'; coleccion: ColeccionRecord; entidad: { id: string }; actor: string }
+  | { tipo: 'upsert'; coleccion: ColeccionRecord; entidad: { id: string }; actor: string; codigoEnServidor?: boolean }
   | { tipo: 'eliminar'; coleccion: ColeccionRecord; id: string; actor: string }
 
 type Accion =
@@ -77,7 +77,7 @@ function reducer(estado: EstadoDatos, accion: Accion): EstadoDatos {
 
       // Código correlativo automático para entidades nuevas que lo requieran.
       const prefijo = PREFIJO_COLECCION[accion.coleccion]
-      if (prefijo && !entidad.codigo) {
+      if (prefijo && !entidad.codigo && !accion.codigoEnServidor) {
         const usados = Object.values(col).map((i) => i.codigo)
         entidad = { ...entidad, codigo: siguienteCodigo(prefijo, usados) }
       }
@@ -301,7 +301,10 @@ export function DatosProvider({
   const valor: Ctx = {
     estado,
     upsert: (coleccion, entidad) => {
-      aplicarCambio({ tipo: 'upsert', coleccion, entidad: entidad as { id: string }, actor })
+      aplicarCambio({
+        tipo: 'upsert', coleccion, entidad: entidad as { id: string }, actor,
+        codigoEnServidor: sincronizar && coleccion === 'proyectos',
+      })
       if (sincronizar && actor !== 'supabase-realtime' && actor !== 'supabase-inicial') {
         void guardarEnSupabase(coleccion, entidad as { id: string })
       }
